@@ -5,6 +5,12 @@ from pathlib import Path
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "enterprise.db"
 
 
+def escape_like(value: str) -> str:
+    """Escape SQLite LIKE wildcards and return a contains-pattern."""
+    escaped = value.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
 def get_connection() -> sqlite3.Connection:
     """Open a connection to the SQLite database.
 

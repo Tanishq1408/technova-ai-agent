@@ -10,6 +10,8 @@ WRITE_TOOLS = get_write_tools()
 # Checked here as well as in the backend (defence in depth), so we never ask
 # the user to confirm a change that the backend would reject anyway.
 ALLOWED_ORDER_STATUSES = ["Pending", "Processing", "Delivered", "Cancelled"]
+ALLOWED_CUSTOMER_STATUSES = ["Active", "Inactive"]
+ALLOWED_PAYMENT_STATUSES = ["Paid", "Unpaid"]
 
 
 def is_write_tool(name: str) -> bool:
@@ -21,6 +23,22 @@ def normalize_order_status(value) -> Optional[str]:
     if not isinstance(value, str):
         return None
     lookup = {s.lower(): s for s in ALLOWED_ORDER_STATUSES}
+    return lookup.get(value.strip().lower())
+
+
+def normalize_customer_status(value) -> Optional[str]:
+    """'inactive' -> 'Inactive'. Returns None if not a valid status."""
+    if not isinstance(value, str):
+        return None
+    lookup = {s.lower(): s for s in ALLOWED_CUSTOMER_STATUSES}
+    return lookup.get(value.strip().lower())
+
+
+def normalize_payment_status(value) -> Optional[str]:
+    """'paid' -> 'Paid'. Returns None if not a valid payment status."""
+    if not isinstance(value, str):
+        return None
+    lookup = {s.lower(): s for s in ALLOWED_PAYMENT_STATUSES}
     return lookup.get(value.strip().lower())
 
 

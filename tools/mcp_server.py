@@ -89,6 +89,18 @@ def search_customers(country: Optional[str] = None,
     return _api("GET", "/customers", {"country": country, "status": status})
 
 
+@mcp.tool()
+def update_customer_status(customer_id: int, status: str) -> dict:
+    """WRITE OPERATION: change a customer's status to Active or Inactive.
+    Must only be executed after the user has explicitly confirmed."""
+    _log_tool("update_customer_status", customer_id=customer_id, status=status)
+    if customer_id <= 0:
+        return _bad_id("customer_id", customer_id)
+    return _api(
+        "PATCH", f"/customers/{customer_id}/status", json_body={"status": status}
+    )
+
+
 # ---------- order tools ----------
 @mcp.tool()
 def get_order(order_id: int) -> dict:
@@ -126,6 +138,16 @@ def update_order_status(order_id: int, status: str) -> dict:
     return _api("PATCH", f"/orders/{order_id}/status", json_body={"status": status})
 
 
+@mcp.tool()
+def update_order_amount(order_id: int, amount: float) -> dict:
+    """WRITE OPERATION: change an order's amount in euros.
+    Must only be executed after the user has explicitly confirmed."""
+    _log_tool("update_order_amount", order_id=order_id, amount=amount)
+    if order_id <= 0:
+        return _bad_id("order_id", order_id)
+    return _api("PATCH", f"/orders/{order_id}/amount", json_body={"amount": amount})
+
+
 # ---------- product tools (read) ----------
 @mcp.tool()
 def search_products(name: Optional[str] = None,
@@ -148,6 +170,36 @@ def check_inventory(product_name: str) -> dict:
     return _api("GET", f"/products/{product_name.strip()}")
 
 
+@mcp.tool()
+def update_product_price(product_name: str, price: float) -> dict:
+    """WRITE OPERATION: change a product's price in euros.
+    Must only be executed after the user has explicitly confirmed."""
+    _log_tool("update_product_price", product_name=product_name, price=price)
+    if not product_name.strip():
+        return {"ok": False, "error": "product_name must not be empty"}
+    return _api(
+        "PATCH",
+        f"/products/{product_name.strip()}/price",
+        json_body={"price": price},
+    )
+
+
+@mcp.tool()
+def update_product_stock(product_name: str, stock: int) -> dict:
+    """WRITE OPERATION: change a product's stock to a non-negative quantity.
+    Must only be executed after the user has explicitly confirmed."""
+    _log_tool("update_product_stock", product_name=product_name, stock=stock)
+    if not product_name.strip():
+        return {"ok": False, "error": "product_name must not be empty"}
+    if isinstance(stock, bool) or not isinstance(stock, int) or stock < 0:
+        return {"ok": False, "error": "stock must be a non-negative integer"}
+    return _api(
+        "PATCH",
+        f"/products/{product_name.strip()}/stock",
+        json_body={"stock": stock},
+    )
+
+
 # ---------- invoice tools (read) ----------
 @mcp.tool()
 def search_invoices(customer_id: Optional[int] = None,
@@ -165,6 +217,53 @@ def search_unpaid_invoices() -> dict:
     """Return all invoices whose payment status is 'Unpaid'."""
     _log_tool("search_unpaid_invoices")
     return _api("GET", "/invoices", {"payment_status": "Unpaid"})
+
+
+@mcp.tool()
+def get_invoice(invoice_id: int) -> dict:
+    """Retrieve one invoice by numeric invoice ID."""
+    _log_tool("get_invoice", invoice_id=invoice_id)
+    if invoice_id <= 0:
+        return _bad_id("invoice_id", invoice_id)
+    return _api("GET", f"/invoices/{invoice_id}")
+
+
+@mcp.tool()
+def update_invoice_payment_status(invoice_id: int, payment_status: str) -> dict:
+    """WRITE OPERATION: update an invoice's payment status.
+    Unpaid invoices can be marked Paid. Must only run after user confirmation."""
+    _log_tool(
+        "update_invoice_payment_status",
+        invoice_id=invoice_id,
+        payment_status=payment_status,
+    )
+    if invoice_id <= 0:
+        return _bad_id("invoice_id", invoice_id)
+    return _api(
+        "PATCH",
+        f"/invoices/{invoice_id}/payment-status",
+        json_body={"payment_status": payment_status},
+    )
+
+
+@mcp.tool()
+def update_invoice_customer(invoice_id: int, customer_id: int) -> dict:
+    """WRITE OPERATION: reassign an invoice to an existing customer.
+    Must only be executed after the user has explicitly confirmed."""
+    _log_tool(
+        "update_invoice_customer",
+        invoice_id=invoice_id,
+        customer_id=customer_id,
+    )
+    if invoice_id <= 0:
+        return _bad_id("invoice_id", invoice_id)
+    if customer_id <= 0:
+        return _bad_id("customer_id", customer_id)
+    return _api(
+        "PATCH",
+        f"/invoices/{invoice_id}/customer",
+        json_body={"customer_id": customer_id},
+    )
 
 
 if __name__ == "__main__":

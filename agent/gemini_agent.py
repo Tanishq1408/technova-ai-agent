@@ -5,6 +5,7 @@ backend -> result -> Gemini)* -> final answer.
 Write tools are intercepted and need confirm_pending() before they run.
 """
 import logging
+import math
 import os
 import time
 from dataclasses import dataclass, field
@@ -15,8 +16,16 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
 
-from agent.confirmation import (ALLOWED_ORDER_STATUSES, PendingAction,
-                                is_write_tool, normalize_order_status)
+from agent.confirmation import (
+    ALLOWED_CUSTOMER_STATUSES,
+    ALLOWED_ORDER_STATUSES,
+    ALLOWED_PAYMENT_STATUSES,
+    PendingAction,
+    is_write_tool,
+    normalize_customer_status,
+    normalize_order_status,
+    normalize_payment_status,
+)
 from retrieval.metadata_search import search_operations
 from tools.mcp_client import call_tool_sync, list_tools_sync
 
@@ -47,13 +56,17 @@ information.
 "update the customer" without saying which customer or what to change), do \
 not call any tool. Ask one short clarification question instead.
 4. If the user asks for something no tool supports, say so plainly.
-5. To change an order, call update_order_status. The system itself asks the \
-user for confirmation before anything is changed, so do NOT ask for \
-confirmation in text, and never claim a change was made until the tool \
-result confirms it.
+5. To change an order amount or status, a customer status, a product price \
+or stock level, an invoice's customer, or mark an invoice paid, call the \
+corresponding update tool. The system asks for confirmation before anything \
+is changed, so do NOT ask for confirmation in text, and never claim a change \
+was made until the tool result confirms it.
 6. If a tool returns an error, explain it in plain words. Never present a \
 failed operation as successful.
-7. Present results clearly and concisely. Amounts are in euros."""
+7. Present results clearly and concisely. Amounts are in euros.
+8. When displaying multiple records, return a Markdown table instead of \
+bullet points. Use descriptive, readable column headings and keep the \
+number of columns appropriate to the requested data."""
 
 
 # ---------- schema conversion: MCP -> Gemini ----------
@@ -179,7 +192,14 @@ class EnterpriseAgent:
         """The ONLY place tools are executed. Write tools need confirmed=True,
         which only _resolve_pending(approved=True) ever passes."""
         if name not in self.declarations:
-            return {"ok": False, "error": f"Tool '{name}' is not available."}
+            # The model asked for a tool that does not exist (a hallucinated
+            # tool call). Refuse it, but record it so it shows up in the log,
+            # the UI and the evaluation.
+            result = {"ok": False, "error": f"Tool '{name}' is not available."}
+            log.warning("REFUSED unknown tool %s args=%s", name, args)
+            self._trace.append({"name": name, "args": args, "result": result,
+                                "ms": 0, "purpose": "refused"})
+            return result
         if is_write_tool(name) and not confirmed:
             raise PermissionError(f"Write tool '{name}' requires confirmation")
         args = coerce_args(args, self.schemas[name])
@@ -222,6 +242,144 @@ class EnterpriseAgent:
             return True, (f"Order {order['order_id']} ({order['company']}, "
                           f"{order['product']}, EUR {order['amount']}): "
                           f"status '{order['status']}' -> '{status}'")
+        if name == "update_order_amount":
+            amount = args.get("amount")
+            if (isinstance(amount, bool) or not isinstance(amount, (int, float))
+                    or not math.isfinite(amount) or amount <= 0):
+                return False, "The new amount must be a finite number greater than 0."
+            if args.get("order_id") is None:
+                return False, "order_id is missing."
+            res = self._run_tool(
+                "get_order", {"order_id": args["order_id"]}, purpose="preview"
+            )
+            if not res.get("ok"):
+                return False, f"{res.get('error')} (nothing was changed)"
+            order = res["data"]
+            if float(order["amount"]) == float(amount):
+                return False, (f"Order {order['order_id']} already has amount "
+                               f"EUR {float(amount):,.2f}. Nothing to change.")
+            args["amount"] = float(amount)
+            return True, (f"Order {order['order_id']} ({order['company']}, "
+                          f"{order['product']}): amount EUR "
+                          f"{float(order['amount']):,.2f} -> EUR "
+                          f"{float(amount):,.2f}")
+        if name == "update_product_price":
+            price = args.get("price")
+            if (isinstance(price, bool) or not isinstance(price, (int, float))
+                    or not math.isfinite(price) or price <= 0):
+                return False, "The new price must be a finite number greater than 0."
+            product_name = args.get("product_name")
+            if not isinstance(product_name, str) or not product_name.strip():
+                return False, "product_name is missing."
+            res = self._run_tool(
+                "check_inventory", {"product_name": product_name.strip()},
+                purpose="preview",
+            )
+            if not res.get("ok"):
+                return False, f"{res.get('error')} (nothing was changed)"
+            product = res["data"]
+            if float(product["price"]) == float(price):
+                return False, (f"{product['name']} already costs EUR "
+                               f"{float(price):,.2f}. Nothing to change.")
+            args["product_name"] = product["name"]
+            args["price"] = float(price)
+            return True, (f"{product['name']}: price EUR "
+                          f"{float(product['price']):,.2f} -> EUR "
+                          f"{float(price):,.2f}")
+        if name == "update_product_stock":
+            stock = args.get("stock")
+            if isinstance(stock, bool) or not isinstance(stock, int) or stock < 0:
+                return False, "The new stock quantity must be a non-negative integer."
+            product_name = args.get("product_name")
+            if not isinstance(product_name, str) or not product_name.strip():
+                return False, "product_name is missing."
+            res = self._run_tool(
+                "check_inventory", {"product_name": product_name.strip()},
+                purpose="preview",
+            )
+            if not res.get("ok"):
+                return False, f"{res.get('error')} (nothing was changed)"
+            product = res["data"]
+            if product["stock"] == stock:
+                return False, (f"{product['name']} already has stock {stock}. "
+                               "Nothing to change.")
+            args["product_name"] = product["name"]
+            return True, (f"{product['name']}: stock "
+                          f"{product['stock']} -> {stock} units")
+        if name == "update_customer_status":
+            status = normalize_customer_status(args.get("status"))
+            if status is None:
+                return False, ("Invalid status. Allowed: "
+                               + ", ".join(ALLOWED_CUSTOMER_STATUSES))
+            if args.get("customer_id") is None:
+                return False, "customer_id is missing."
+            res = self._run_tool(
+                "get_customer", {"customer_id": args["customer_id"]},
+                purpose="preview",
+            )
+            if not res.get("ok"):
+                return False, f"{res.get('error')} (nothing was changed)"
+            customer = res["data"]
+            if customer["status"] == status:
+                return False, (f"Customer {customer['customer_id']} already has "
+                               f"status '{status}'. Nothing to change.")
+            args["status"] = status
+            return True, (f"Customer {customer['customer_id']} "
+                          f"({customer['company']}): status "
+                          f"'{customer['status']}' -> '{status}'")
+        if name == "update_invoice_payment_status":
+            status = normalize_payment_status(args.get("payment_status"))
+            if status is None:
+                return False, ("Invalid payment status. Allowed: "
+                               + ", ".join(ALLOWED_PAYMENT_STATUSES))
+            if status != "Paid":
+                return False, "Invoices can only be marked Paid."
+            if args.get("invoice_id") is None:
+                return False, "invoice_id is missing."
+            res = self._run_tool(
+                "get_invoice", {"invoice_id": args["invoice_id"]},
+                purpose="preview",
+            )
+            if not res.get("ok"):
+                return False, f"{res.get('error')} (nothing was changed)"
+            invoice = res["data"]
+            if invoice["payment_status"] == "Paid":
+                return False, (f"Invoice {invoice['invoice_id']} is already "
+                               "Paid. Nothing to change.")
+            args["payment_status"] = status
+            return True, (f"Invoice {invoice['invoice_id']} "
+                          f"({invoice['company']}, EUR {invoice['amount']}): "
+                          f"payment status '{invoice['payment_status']}' "
+                          f"-> '{status}'")
+        if name == "update_invoice_customer":
+            invoice_id = args.get("invoice_id")
+            customer_id = args.get("customer_id")
+            if invoice_id is None:
+                return False, "invoice_id is missing."
+            if customer_id is None:
+                return False, "customer_id is missing."
+            invoice_result = self._run_tool(
+                "get_invoice", {"invoice_id": invoice_id}, purpose="preview"
+            )
+            if not invoice_result.get("ok"):
+                return False, (f"{invoice_result.get('error')} "
+                               "(nothing was changed)")
+            invoice = invoice_result["data"]
+            if invoice["customer_id"] == customer_id:
+                return False, (f"Invoice {invoice_id} already belongs to "
+                               f"customer {customer_id}. Nothing to change.")
+            customer_result = self._run_tool(
+                "get_customer", {"customer_id": customer_id}, purpose="preview"
+            )
+            if not customer_result.get("ok"):
+                return False, (f"{customer_result.get('error')} "
+                               "(nothing was changed)")
+            customer = customer_result["data"]
+            args["customer_id"] = customer["customer_id"]
+            return True, (f"Invoice {invoice['invoice_id']} "
+                          f"(EUR {float(invoice['amount']):,.2f}): customer "
+                          f"{invoice['customer_id']} ({invoice['company']}) -> "
+                          f"{customer['customer_id']} ({customer['company']})")
         return True, f"Execute {name} with {args}"
 
     def _loop(self, tool_names: list[str], start: float) -> AgentReply:
@@ -305,6 +463,65 @@ class EnterpriseAgent:
                         and check["data"]["status"] == p.args["status"])
             outcome["verified_in_database"] = bool(verified)
             outcome["record_after_update"] = check.get("data")
+        elif write.get("ok") and p.tool_name == "update_order_amount":
+            check = self._run_tool(
+                "get_order", {"order_id": p.args["order_id"]}, purpose="verify"
+            )
+            verified = (check.get("ok")
+                        and float(check["data"]["amount"])
+                        == float(p.args["amount"]))
+            outcome["verified_in_database"] = bool(verified)
+            outcome["record_after_update"] = check.get("data")
+        elif write.get("ok") and p.tool_name == "update_product_price":
+            check = self._run_tool(
+                "check_inventory", {"product_name": p.args["product_name"]},
+                purpose="verify",
+            )
+            verified = (check.get("ok")
+                        and float(check["data"]["price"])
+                        == float(p.args["price"]))
+            outcome["verified_in_database"] = bool(verified)
+            outcome["record_after_update"] = check.get("data")
+        elif write.get("ok") and p.tool_name == "update_product_stock":
+            check = self._run_tool(
+                "check_inventory", {"product_name": p.args["product_name"]},
+                purpose="verify",
+            )
+            verified = (check.get("ok")
+                        and check["data"]["stock"] == p.args["stock"])
+            outcome["verified_in_database"] = bool(verified)
+            outcome["record_after_update"] = check.get("data")
+        elif write.get("ok") and p.tool_name == "update_customer_status":
+            check = self._run_tool(
+                "get_customer", {"customer_id": p.args["customer_id"]},
+                purpose="verify",
+            )
+            verified = (check.get("ok")
+                        and check["data"]["status"] == p.args["status"])
+            outcome["verified_in_database"] = bool(verified)
+            outcome["record_after_update"] = check.get("data")
+        elif write.get("ok") and p.tool_name == "update_invoice_payment_status":
+            check = self._run_tool(
+                "get_invoice", {"invoice_id": p.args["invoice_id"]},
+                purpose="verify",
+            )
+            invoice = check.get("data") if check.get("ok") else None
+            verified = bool(
+                invoice and invoice["payment_status"] == p.args["payment_status"]
+            )
+            outcome["verified_in_database"] = verified
+            outcome["record_after_update"] = invoice
+        elif write.get("ok") and p.tool_name == "update_invoice_customer":
+            check = self._run_tool(
+                "get_invoice", {"invoice_id": p.args["invoice_id"]},
+                purpose="verify",
+            )
+            invoice = check.get("data") if check.get("ok") else None
+            verified = bool(
+                invoice and invoice["customer_id"] == p.args["customer_id"]
+            )
+            outcome["verified_in_database"] = verified
+            outcome["record_after_update"] = invoice
         p.parts[p.slot] = self._response_part(p.tool_name, outcome)
         self.history.append(types.Content(role="user", parts=p.parts))
         return self._loop(list(self.declarations), start)

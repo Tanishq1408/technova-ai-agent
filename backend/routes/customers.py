@@ -3,6 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException
 
 from backend.database import get_connection
+from backend.models import CustomerStatusUpdate
 
 router = APIRouter(prefix="/customers", tags=["Customers"])
 
@@ -47,4 +48,31 @@ def get_customer(customer_id: int):
         conn.close()
     if row is None:
         raise HTTPException(404, f"Customer {customer_id} not found")
+    return dict(row)
+
+
+@router.patch("/{customer_id}/status", summary="Update a customer's status (WRITE)")
+def update_customer_status(customer_id: int, body: CustomerStatusUpdate):
+    conn = get_connection()
+    try:
+        customer = conn.execute(
+            "SELECT * FROM customers WHERE customer_id = ?", (customer_id,)
+        ).fetchone()
+        if customer is None:
+            raise HTTPException(404, f"Customer {customer_id} not found")
+        if customer["status"] == body.status:
+            raise HTTPException(
+                409, f"Customer {customer_id} already has status '{body.status}'"
+            )
+
+        conn.execute(
+            "UPDATE customers SET status = ? WHERE customer_id = ?",
+            (body.status, customer_id),
+        )
+        conn.commit()
+        row = conn.execute(
+            "SELECT * FROM customers WHERE customer_id = ?", (customer_id,)
+        ).fetchone()
+    finally:
+        conn.close()
     return dict(row)

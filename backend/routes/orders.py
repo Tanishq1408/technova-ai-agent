@@ -2,8 +2,13 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException
 
-from backend.database import get_connection
-from backend.models import OrderStatusUpdate, VALID_ORDER_STATUSES
+from backend.database import escape_like, get_connection
+from backend.models import (
+    ALLOWED_ORDER_TRANSITIONS,
+    OrderAmountUpdate,
+    OrderStatusUpdate,
+    VALID_ORDER_STATUSES,
+)
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
@@ -41,8 +46,8 @@ def search_orders(
         conditions.append("c.country = ? COLLATE NOCASE")
         params.append(country.strip())
     if company:
-        conditions.append("c.company LIKE ?")
-        params.append(f"%{company.strip()}%")
+        conditions.append("c.company LIKE ? ESCAPE '\\'")
+        params.append(escape_like(company))
 
     sql = BASE_QUERY
     if conditions:
@@ -75,15 +80,54 @@ def get_order(order_id: int):
 def update_order_status(order_id: int, body: OrderStatusUpdate):
     conn = get_connection()
     try:
-        exists = conn.execute(
-            "SELECT 1 FROM orders WHERE order_id = ?", (order_id,)
+        order = conn.execute(
+            "SELECT status FROM orders WHERE order_id = ?", (order_id,)
         ).fetchone()
-        if exists is None:
+        if order is None:
             raise HTTPException(404, f"Order {order_id} not found")
+
+        current_status = order["status"]
+        if body.status not in ALLOWED_ORDER_TRANSITIONS[current_status]:
+            allowed = sorted(ALLOWED_ORDER_TRANSITIONS[current_status])
+            detail = (
+                f"Invalid status transition from '{current_status}' to '{body.status}'."
+            )
+            if allowed:
+                detail += f" Allowed next statuses: {', '.join(allowed)}."
+            else:
+                detail += " This status is terminal."
+            raise HTTPException(409, detail)
 
         conn.execute(
             "UPDATE orders SET status = ? WHERE order_id = ?",
             (body.status, order_id),
+        )
+        conn.commit()
+        row = conn.execute(
+            BASE_QUERY + " WHERE o.order_id = ?", (order_id,)
+        ).fetchone()
+    finally:
+        conn.close()
+    return dict(row)
+
+
+@router.patch("/{order_id}/amount", summary="Update an order's amount (WRITE)")
+def update_order_amount(order_id: int, body: OrderAmountUpdate):
+    conn = get_connection()
+    try:
+        order = conn.execute(
+            "SELECT amount FROM orders WHERE order_id = ?", (order_id,)
+        ).fetchone()
+        if order is None:
+            raise HTTPException(404, f"Order {order_id} not found")
+        if order["amount"] == body.amount:
+            raise HTTPException(
+                409, f"Order {order_id} already has amount EUR {body.amount:.2f}"
+            )
+
+        conn.execute(
+            "UPDATE orders SET amount = ? WHERE order_id = ?",
+            (body.amount, order_id),
         )
         conn.commit()
         row = conn.execute(

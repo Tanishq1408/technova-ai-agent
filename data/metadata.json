@@ -27,6 +27,19 @@
       "examples": ["List all German customers", "Show inactive customers"]
     },
     {
+      "tool_name": "update_customer_status",
+      "description": "WRITE: change a customer's status to Active or Inactive. Requires user confirmation.",
+      "endpoint": "/customers/{customer_id}/status",
+      "method": "PATCH",
+      "access": "write",
+      "parameters": {
+        "customer_id": {"type": "integer", "required": true, "description": "Numeric customer ID"},
+        "status": {"type": "string", "required": true, "description": "New customer status: Active or Inactive"}
+      },
+      "keywords": ["update", "change", "modify", "set", "customer", "status", "active", "inactive"],
+      "examples": ["Set customer 1025 to Inactive", "Change customer 1026 status to Active"]
+    },
+    {
       "tool_name": "get_order",
       "description": "Retrieve one order by order ID, including customer company and country.",
       "endpoint": "/orders/{order_id}",
@@ -67,6 +80,19 @@
       "examples": ["Mark order 5001 as Delivered", "Change order 5003 to Processing"]
     },
     {
+      "tool_name": "update_order_amount",
+      "description": "WRITE: change the amount of an order in euros. Requires user confirmation.",
+      "endpoint": "/orders/{order_id}/amount",
+      "method": "PATCH",
+      "access": "write",
+      "parameters": {
+        "order_id": {"type": "integer", "required": true, "description": "Numeric order ID"},
+        "amount": {"type": "number", "required": true, "description": "New order amount in euros; must be greater than zero"}
+      },
+      "keywords": ["update", "change", "modify", "set", "order", "amount", "price", "cost", "euros", "write"],
+      "examples": ["Change order 5002 amount from 800 to 1200", "Update order 5001 to EUR 3000"]
+    },
+    {
       "tool_name": "search_products",
       "description": "List products with price and stock. Can filter by name or by stock strictly below a threshold (low inventory).",
       "endpoint": "/products",
@@ -78,6 +104,32 @@
       },
       "keywords": ["products", "product", "stock", "low", "inventory", "units", "less", "below", "price", "list"],
       "examples": ["Which products have less than 10 units in stock?", "Which products have low inventory?"]
+    },
+    {
+      "tool_name": "update_product_price",
+      "description": "WRITE: change a product's price in euros. Requires user confirmation.",
+      "endpoint": "/products/{name}/price",
+      "method": "PATCH",
+      "access": "write",
+      "parameters": {
+        "product_name": {"type": "string", "required": true, "description": "Exact product name, e.g. Keyboard"},
+        "price": {"type": "number", "required": true, "description": "New price in euros; must be greater than zero"}
+      },
+      "keywords": ["update", "change", "modify", "set", "product", "price", "cost", "euros", "write"],
+      "examples": ["Change price of Keyboard to 80", "Update Laptop price to EUR 1300"]
+    },
+    {
+      "tool_name": "update_product_stock",
+      "description": "WRITE: change a product's stock to a non-negative quantity. Requires user confirmation.",
+      "endpoint": "/products/{name}/stock",
+      "method": "PATCH",
+      "access": "write",
+      "parameters": {
+        "product_name": {"type": "string", "required": true, "description": "Exact product name, e.g. Server"},
+        "stock": {"type": "integer", "required": true, "description": "New non-negative stock quantity"}
+      },
+      "keywords": ["update", "change", "modify", "set", "product", "stock", "inventory", "units", "quantity", "write"],
+      "examples": ["Update Server stock to 10", "Set Webcam inventory to 12 units"]
     },
     {
       "tool_name": "check_inventory",
@@ -113,6 +165,44 @@
       "parameters": {},
       "keywords": ["unpaid", "outstanding", "overdue", "invoices", "open", "owed"],
       "examples": ["Show all unpaid invoices", "Which invoices are outstanding?"]
+    },
+    {
+      "tool_name": "get_invoice",
+      "description": "Retrieve one invoice by invoice ID, including customer company, amount and payment status.",
+      "endpoint": "/invoices/{invoice_id}",
+      "method": "GET",
+      "access": "read",
+      "parameters": {
+        "invoice_id": {"type": "integer", "required": true, "description": "Numeric invoice ID, e.g. 7001"}
+      },
+      "keywords": ["invoice", "id", "details", "show", "lookup", "find", "payment"],
+      "examples": ["Show invoice 7001", "Get details of invoice 7003"]
+    },
+    {
+      "tool_name": "update_invoice_payment_status",
+      "description": "WRITE: mark an unpaid invoice as Paid. Requires user confirmation.",
+      "endpoint": "/invoices/{invoice_id}/payment-status",
+      "method": "PATCH",
+      "access": "write",
+      "parameters": {
+        "invoice_id": {"type": "integer", "required": true, "description": "Numeric invoice ID"},
+        "payment_status": {"type": "string", "required": true, "description": "New payment status. Unpaid invoices can be marked Paid."}
+      },
+      "keywords": ["invoice", "payment", "paid", "mark", "settle", "update", "change", "status"],
+      "examples": ["Mark invoice 7001 as Paid", "Change invoice 7003 to Paid"]
+    },
+    {
+      "tool_name": "update_invoice_customer",
+      "description": "WRITE: reassign an invoice to an existing customer. Requires user confirmation.",
+      "endpoint": "/invoices/{invoice_id}/customer",
+      "method": "PATCH",
+      "access": "write",
+      "parameters": {
+        "invoice_id": {"type": "integer", "required": true, "description": "Numeric invoice ID"},
+        "customer_id": {"type": "integer", "required": true, "description": "Existing numeric customer ID to assign to the invoice"}
+      },
+      "keywords": ["invoice", "customer", "customer_id", "update", "change", "reassign", "assign", "transfer"],
+      "examples": ["Change invoice 7003 customer to 1028", "Reassign invoice 7001 to customer 1026"]
     }
   ]
 }

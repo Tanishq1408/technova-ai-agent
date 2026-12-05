@@ -19,6 +19,14 @@ def test_metadata_matches_mcp_server():
         assert meta_required == live_required, f"Required-flag mismatch in {name}"
 
 
-def test_only_update_is_write():
+def test_registered_write_tools():
     from retrieval.metadata_search import get_write_tools
-    assert get_write_tools() == {"update_order_status"}
+    assert get_write_tools() == {
+        "update_order_status",
+        "update_order_amount",
+        "update_product_price",
+        "update_product_stock",
+        "update_customer_status",
+        "update_invoice_payment_status",
+        "update_invoice_customer",
+    }

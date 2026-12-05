@@ -2,7 +2,8 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException
 
-from backend.database import get_connection
+from backend.database import escape_like, get_connection
+from backend.models import ProductPriceUpdate, ProductStockUpdate
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
@@ -13,8 +14,8 @@ def search_products(name: Optional[str] = None, stock_below: Optional[int] = Non
     conditions, params = [], []
 
     if name:
-        conditions.append("name LIKE ?")
-        params.append(f"%{name.strip()}%")
+        conditions.append("name LIKE ? ESCAPE '\\'")
+        params.append(escape_like(name))
     if stock_below is not None:
         conditions.append("stock < ?")
         params.append(stock_below)
@@ -43,4 +44,62 @@ def get_product(name: str):
         conn.close()
     if row is None:
         raise HTTPException(404, f"Product '{name}' not found")
+    return dict(row)
+
+
+@router.patch("/{name}/price", summary="Update a product's price (WRITE)")
+def update_product_price(name: str, body: ProductPriceUpdate):
+    conn = get_connection()
+    try:
+        product = conn.execute(
+            "SELECT name, price FROM products WHERE name = ? COLLATE NOCASE",
+            (name.strip(),),
+        ).fetchone()
+        if product is None:
+            raise HTTPException(404, f"Product '{name}' not found")
+        if product["price"] == body.price:
+            raise HTTPException(
+                409,
+                f"Product '{product['name']}' already has price EUR {body.price:.2f}",
+            )
+
+        conn.execute(
+            "UPDATE products SET price = ? WHERE name = ?",
+            (body.price, product["name"]),
+        )
+        conn.commit()
+        row = conn.execute(
+            "SELECT * FROM products WHERE name = ?", (product["name"],)
+        ).fetchone()
+    finally:
+        conn.close()
+    return dict(row)
+
+
+@router.patch("/{name}/stock", summary="Update a product's stock (WRITE)")
+def update_product_stock(name: str, body: ProductStockUpdate):
+    conn = get_connection()
+    try:
+        product = conn.execute(
+            "SELECT name, stock FROM products WHERE name = ? COLLATE NOCASE",
+            (name.strip(),),
+        ).fetchone()
+        if product is None:
+            raise HTTPException(404, f"Product '{name}' not found")
+        if product["stock"] == body.stock:
+            raise HTTPException(
+                409,
+                f"Product '{product['name']}' already has stock {body.stock}",
+            )
+
+        conn.execute(
+            "UPDATE products SET stock = ? WHERE name = ?",
+            (body.stock, product["name"]),
+        )
+        conn.commit()
+        row = conn.execute(
+            "SELECT * FROM products WHERE name = ?", (product["name"],)
+        ).fetchone()
+    finally:
+        conn.close()
     return dict(row)

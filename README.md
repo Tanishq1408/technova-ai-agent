@@ -14,7 +14,7 @@ flowchart LR
     U[User] --> S[Streamlit chat UI]
     S --> A[Gemini agent<br/>function calling]
     A --> C[MCP client]
-    C --> M[MCP server<br/>9 tools]
+    C --> M[MCP server<br/>16 tools]
     M --> F[FastAPI enterprise API]
     F --> D[(SQLite database)]
     R[metadata.json +<br/>keyword retrieval] -.optional tool selection.-> A
@@ -22,29 +22,38 @@ flowchart LR
 
 | Component | Role |
 |---|---|
-| Streamlit (`app.py`) | Chat UI, shows each tool call, confirm/cancel buttons for writes |
+| Streamlit (`app.py`) | Chat UI, tool-call details behind a sidebar toggle, confirm/cancel buttons for writes |
 | Gemini agent (`agent/`) | Understands the request, chooses a tool, extracts parameters, writes the answer. It only decides; our code executes. |
 | MCP client (`tools/mcp_client.py`) | Discovers the tools and calls them |
-| MCP server (`tools/mcp_server.py`) | Exposes 9 enterprise operations as tools with schemas. Holds no data; calls the backend. |
+| MCP server (`tools/mcp_server.py`) | Exposes 16 enterprise operations as tools with schemas. Holds no data; calls the backend. |
 | FastAPI backend (`backend/`) | The simulated enterprise software (REST API, Swagger at `/docs`) |
 | SQLite (`data/enterprise.db`) | Customers, orders, products, invoices |
 | Metadata (`data/metadata.json`, `retrieval/`) | Describes what the system can do. Keyword search can narrow the tools offered to Gemini (sidebar switch). |
 
 ## Safety design
 
-- Write operations (`update_order_status`) are marked `write` in `metadata.json`.
+- Write operations (`update_order_status`, `update_order_amount`,
+  `update_customer_status`, `update_invoice_payment_status`,
+  `update_invoice_customer`, `update_product_price`, and
+  `update_product_stock`) are marked `write` in `metadata.json`.
 - The agent never executes a write itself. It previews the change, then waits.
   Only the UI's Confirm button calls `confirm_pending()`.
 - The code raises an error if a write is attempted without confirmation, so the
   model cannot bypass it.
-- After a confirmed write, the order is read again to verify the new status.
+- Requests for unknown tools are refused, logged, and included in the tool-call
+  trace as `purpose = refused`.
+- After a confirmed write, the affected record is read again to verify the change.
+- Invoices can be marked Paid when currently Unpaid; Paid invoices cannot be
+  reverted to Unpaid.
 - Statuses and IDs are validated in the agent, the MCP server, the API and the
   database constraints.
 - Tool calls are logged in `logs/tool_calls.log` and `logs/agent.log`.
 
 ## Setup
 
-Tested on Windows with Python 3.14.0. Other versions are untested.
+Developed and tested on Windows with Python 3.14.2. `requirements.txt` lists
+direct dependencies; `requirements.lock.txt` contains pinned dependencies and
+installs `pywin32` on Windows only.
 
 ```powershell
 python -m venv .venv
@@ -93,22 +102,65 @@ and after any demo that changed an order.
 | Which products have less than 10 units in stock? | `search_products`, Server and Webcam |
 | Show all unpaid invoices. | `search_unpaid_invoices`, invoices 7001 and 7003 |
 | Mark order 5001 as Delivered. | Preview, confirmation required, then update and verification |
+| Change order 5002 amount from EUR 800 to EUR 1200. | Preview, confirmation required, then update and verification |
+| Change Keyboard price from EUR 75 to EUR 80. | Preview, confirmation required, then update and verification |
+| Update Server stock from 5 to 10. | Preview, confirmation required, then update and verification |
+| Mark invoice 7001 as Paid. | Preview, confirmation required, then update and verification |
+| Reassign invoice 7003 to customer 1028. | Preview, confirmation required, then update and verification |
 | Update the customer. | Clarification question, no tool call |
 | Mark order 9999 as Delivered. | "Not found" message, no confirmation offered |
 
 ## Tests
 
+Start the backend first (see Run), then:
+
 ```powershell
 python -m pytest tests -v
 ```
 
-- `tests/test_metadata.py`: `metadata.json` matches the live MCP server
-  (tool names, parameters, required flags); only `update_order_status` is a write tool.
-- `tests/test_mcp_tools.py`: every read tool runs successfully (backend must be running).
+| File | What it checks | Needs |
+|---|---|---|
+| `tests/test_metadata.py` | Metadata matches live MCP tool names and schemas; registered writes are identified | MCP server |
+| `tests/test_mcp_tools.py` | Read tools execute successfully | Backend and seeded DB |
+| `tests/test_agent_safety.py` | Confirmation gate, cancel/rejection behavior, one write per turn, refused tools, and post-write verification | Backend and seeded DB |
+| `tests/test_app_ui.py` | Tool-call display and UI confirmation/cancel flows | Backend and seeded DB |
+| `tests/test_api_consistency.py` and focused write tests | Error formats, filtering, and API updates/validation | TestClient with temporary DBs |
 
-An evaluation harness exists in `evaluation/`, but a full evaluation has not
-been run, so no accuracy figures are claimed. The scenarios above were tested
-manually through the UI.
+`test_agent_safety.py` and `test_app_ui.py` use a scripted Gemini stand-in;
+they test our agent/UI logic, not Gemini's own decisions. They call the seed
+routine, which resets the project database before and after the tests.
+
+## Evaluation
+
+`evaluation/test_cases.json` contains 30 cases covering lookups, searches,
+writes, clarification, errors, and unsupported requests.
+
+```powershell
+python -m evaluation.evaluate --retrieval-only
+python -m evaluation.evaluate --delay 5
+```
+
+The first command deterministically scores metadata retrieval without Gemini
+or a running backend. Latest run: 18/26 correct first tool and 25/26 with the
+correct tool in the top three; result: `evaluation/results/retrieval_2026-12-05_1334.md`.
+The second command runs the full agent evaluation and needs a Gemini key and a
+running backend. It has not been run with a real Gemini model, so no agent
+accuracy figures are claimed. Evaluation runs reseed the database.
+
+## Exam Documents
+
+| Block | Draft or evidence |
+|---|---|
+| 1 Technology and application | `docs/block1_technology_application.md` |
+| 2 Maturity and hype | `docs/block2_maturity_hype.md` |
+| 3 AI task | `docs/block3_ai_task.md` |
+| 4 Method and build | This README and the code |
+| 5 Evidence | `evaluation/`, `tests/`, `evaluation/timing_study.md` |
+| 6 Business case and law | `docs/block6_business_case.md`, `docs/block6_ai_act_gdpr.md` |
+| 7 Delivery and integrity | `docs/delivery_checklist.md`, `docs/contribution_map.md`, `SOURCES.md` |
+
+`docs/coverage_matrix.md` maps exam questions to these documents and identifies
+items still needing team input.
 
 ## Project structure
 
@@ -118,8 +170,11 @@ tools/         mcp_server.py, mcp_client.py
 retrieval/     metadata_search.py
 data/          metadata.json, seed_data.py, enterprise.db (generated)
 backend/       api_server.py, database.py, models.py, routes/
-evaluation/    test_cases.json, evaluate.py
-tests/         test_metadata.py, test_mcp_tools.py
+evaluation/    test_cases.json, evaluate.py, cost_model.py, timing study, results/
+tests/         test_metadata.py, test_mcp_tools.py, safety/UI/API tests
+docs/          block drafts, coverage matrix, contribution map, checklist
+AI_USE_LOG.md  AI tools and generated work
+SOURCES.md     sources with reliability grades
 app.py         Streamlit UI
 ```
 
@@ -127,15 +182,19 @@ app.py         Streamlit UI
 
 - Each MCP call starts a fresh server process (about 2 s per call). This is
   simple and robust but slower than a persistent connection.
-- Only order status can be changed; there are no other write operations.
-- Metadata keyword retrieval is simple. With 9 tools, sending all tools to
+- Order amounts, order statuses, customer statuses, invoice customer assignments and payment statuses, product prices, and stock levels can be changed.
+- Metadata keyword retrieval is simple. With 16 tools, sending all tools to
   Gemini works fine; retrieval matters when the tool count grows.
 - Gemini's free tier has rate limits, and model names change over time.
 - The agent depends on an internet connection for the Gemini API.
 - Products Keyboard and Webcam were added to the seed data beyond the project brief.
+- The evaluation cases use the project's own fictional data; they measure
+  behavior against this design, not generalization to real enterprise data.
 
 ## Licences and attribution
 
-Written from scratch for this project; no code was copied from other repositories.
+Written for this project; no code was copied from other repositories. AI
+coding-tool use is recorded in `AI_USE_LOG.md`; that log and the contribution
+map still contain items for the team to complete and verify.
 Uses open-source libraries (FastAPI, Uvicorn, MCP Python SDK, Streamlit, httpx,
 pydantic, python-dotenv, google-genai) under their own licences.

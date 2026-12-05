@@ -22,19 +22,22 @@ PURPOSE_LABELS = {
     "preview": " - preview before confirmation",
     "confirmed_write": " - WRITE, confirmed by user",
     "verify": " - verification read",
+    "refused": " - REFUSED, tool does not exist",
 }
 
 
 # ---------- helpers ----------
-# def show_tools(tool_calls):
-#     for c in tool_calls:
-#         icon = "✅" if c["result"].get("ok") else "⚠️"
-#         label = PURPOSE_LABELS.get(c["purpose"], "")
-#         with st.expander(f"{icon} Tool: {c['name']}{label} ({c['ms']} ms)"):
-#             st.caption("Arguments")
-#             st.json(c["args"])
-#             st.caption("Result")
-#             st.json(c["result"])
+def show_tools(tool_calls):
+    """One expander per executed tool call, so every answer can be traced
+    back to the data it came from."""
+    for c in tool_calls:
+        icon = "✅" if c["result"].get("ok") else "⚠️"
+        label = PURPOSE_LABELS.get(c["purpose"], "")
+        with st.expander(f"{icon} Tool: {c['name']}{label} ({c['ms']} ms)"):
+            st.caption("Arguments")
+            st.json(c["args"])
+            st.caption("Result")
+            st.json(c["result"])
 
 
 def render(msg):
@@ -43,8 +46,8 @@ def render(msg):
             st.error(msg["error"])
         if msg.get("text"):
             st.markdown(msg["text"])
-        # if msg.get("tools"):
-        #     show_tools(msg["tools"])
+        if msg.get("tools") and st.session_state.get("show_tools", True):
+            show_tools(msg["tools"])
         if msg.get("seconds") is not None and msg["role"] == "assistant":
             st.caption(f"{msg['seconds']} s")
 
@@ -65,6 +68,8 @@ with st.sidebar:
         ["All MCP tools", "Top 3 from metadata retrieval"],
     )
     mode = "all" if mode_label.startswith("All") else "retrieval"
+    st.toggle("Show tool calls", value=True, key="show_tools",
+              help="Shows which MCP tool ran, with its arguments and raw result.")
     if st.button("Reset conversation"):
         st.session_state.messages = []
         st.session_state.pending = None
@@ -91,8 +96,8 @@ agent.tool_mode = mode
 
 # ---------- page ----------
 st.title("TechNova Enterprise Assistant")
-# st.caption("Streamlit -> Gemini agent -> MCP client -> MCP server -> "
-#            "FastAPI -> SQLite (fictional data)")
+st.caption("Streamlit -> Gemini agent -> MCP client -> MCP server -> "
+           "FastAPI -> SQLite (fictional data)")
 
 for m in st.session_state.messages:
     render(m)
