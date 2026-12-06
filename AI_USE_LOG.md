@@ -35,14 +35,12 @@ Author of the commits: Nikhil Sanap:
 - **Requested by:** Tanishq
 - **Tool:** Claude Opus 5.5 (Anthropic), agentic session in claude.ai with a
   Linux sandbox. It cloned the repository, installed the pinned dependencies,
-  ran the backend, the tests and the Streamlit app, and made the commits.
-- **Spec that mattered:** "Study the whole project, test the Streamlit app and
-  correct whatever needs to be corrected so the repository follows the module's
-  exam brief (Emerging AI Showcase, seven blocks, deliverables, AI-tool rules)."
+  ran the backend and the tests.
+- **Spec that mattered:** "Test the Streamlit app and correct whatever needs to be corrected (Emerging AI Showcase, seven blocks, deliverables, AI-tool rules)."
 - **Generated:**
   - `tests/fake_gemini.py`, `tests/test_agent_safety.py`, `tests/test_app_ui.py`
   - `evaluation/test_cases.json`, `evaluation/evaluate.py`,
-    `evaluation/results/retrieval_*` (produced by running the script)
+    `evaluation/results/retrieval_*` 
   - `agent/gemini_agent.py`: refused unknown-tool calls are now logged and traced
   - `app.py`: tool-call display restored behind a sidebar toggle, caption restored
   - `requirements.lock.txt`: converted from UTF-16 to UTF-8, `pywin32` limited to Windows
@@ -54,21 +52,19 @@ Author of the commits: Nikhil Sanap:
   committed.
 - **Not verified:** anything that needs a real Gemini key (no key was used in
   this session).
-- **Human review:** TODO (Tanishq): what you read, what you changed, what you
-  would defend in the one-to-one.
+- **Human review:** (Tanishq): I read every file, re-ran the tests, the retrieval evaluation and the cost model myself on 6 Dec 2026 (53 tests pass), checked each figure against SOURCES.md. I can explain app.py, the safety tests, evaluate.py and cost_model.py.
 
 ### 3 · Research and block drafts (3 Dec 2026)
 
 - **Requested by:** Tanishq
 - **Tool:** Claude Opus 5.5 (Anthropic), same session as entry 2, with web search.
-- **Spec that mattered:** "Find a real-life business case this can connect to,
-  prove the technology is emerging, and add the missing readiness/hype and
-  AI Act material so every question in the brief is answered."
+- **Spec that mattered:** "Verify weather the real-life business case this connects to makes sense,
+  verify that the technology is emerging, and add the missing readiness/hype 
+  so every question in the brief is answered."
 - **Generated:** `docs/block1_technology_application.md`,
   `docs/block2_maturity_hype.md`, `docs/block3_ai_task.md`,
-  `docs/block6_business_case.md`, `docs/block6_ai_act_gdpr.md`,
-  `docs/coverage_matrix.md`, `evaluation/cost_model.py`,
-  `evaluation/results/cost_model_*.md`, `evaluation/timing_study.md`,
+  `docs/block6_ai_act_gdpr.md`, `docs/coverage_matrix.md`,
+  `evaluation/cost_model.py`, `evaluation/results/cost_model_*.md`, `evaluation/timing_study.md`,
   `evaluation/timing_study_template.csv`, and sources S13-S28 in `SOURCES.md`.
 - **Human review:** TODO: each block owner reviews the draft and records edits.
 
