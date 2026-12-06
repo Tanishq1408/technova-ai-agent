@@ -52,7 +52,7 @@ Author of the commits: Nikhil Sanap:
   committed.
 - **Not verified:** anything that needs a real Gemini key (no key was used in
   this session).
-- **Human review:** (Tanishq): I read every file, re-ran the tests, the retrieval evaluation and the cost model myself on 6 Dec 2026 (53 tests pass), checked each figure against SOURCES.md. I can explain app.py, the safety tests, evaluate.py and cost_model.py.
+- **Human review:** (Tanishq): I read every file, re-ran the tests, the retrieval evaluation and the cost model myself on 6 Dec 2026 (54 tests pass), checked each figure against SOURCES.md. I can explain app.py, the safety tests, evaluate.py and cost_model.py.
 
 ### 3 · Research and block drafts (3 Dec 2026)
 
@@ -66,7 +66,13 @@ Author of the commits: Nikhil Sanap:
   `docs/block6_ai_act_gdpr.md`, `docs/coverage_matrix.md`,
   `evaluation/cost_model.py`, `evaluation/results/cost_model_*.md`, `evaluation/timing_study.md`,
   `evaluation/timing_study_template.csv`, and sources S13-S28 in `SOURCES.md`.
-- **Human review:** each block owner reviews the draft and records edits.
+- **Human review:**: *Tanishq (Block 1, Block 6 business case, cost model, timing study):* I read
+    `block1_technology_application.md`, `block6_business_case.md`,
+    `cost_model.py` and `timing_study.md` line by line, and re-ran the cost model
+    on 6 Dec 2026 (base case: €23,018 net a year, 1.5-year payback, 19 %
+    break-even). I checked every figure I use against its source: the 14 % is
+    APQC 2023, Figure 2 (S22), and the €45 is Destatis PD26/148 (S23). I treat
+    Gartner figures as forecasts (grade C). I changed wording of the go/no-go conditions, the Lena persona note.
 
 ### 4 · Patch-series integration (5 Dec 2026)
 
