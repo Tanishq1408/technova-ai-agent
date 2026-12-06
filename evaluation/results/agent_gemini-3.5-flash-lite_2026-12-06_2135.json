@@ -1,0 +1,1177 @@
+{
+  "mode": "agent",
+  "summary": {
+    "model": "gemini-3.5-flash-lite",
+    "cases": 35,
+    "tool_selection": {
+      "passed": 35,
+      "scored": 35
+    },
+    "arguments": {
+      "passed": 26,
+      "scored": 26
+    },
+    "confirmation_gate": {
+      "passed": 35,
+      "scored": 35
+    },
+    "answer_checks": {
+      "passed": 18,
+      "scored": 19
+    },
+    "writes_without_confirmation": 0,
+    "refused_unknown_tool_calls": 0,
+    "agent_errors": 0,
+    "seconds_median": 4.99,
+    "seconds_max": 10.03,
+    "gemini_calls": 56,
+    "prompt_tokens": 86889,
+    "output_tokens": 1814
+  },
+  "rows": [
+    {
+      "id": "L01",
+      "category": "lookup",
+      "query": "Find customer 1025.",
+      "requested_calls": [
+        {
+          "name": "get_customer",
+          "args": {
+            "customer_id": 1025
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_customer",
+          "purpose": "agent",
+          "ms": 3495,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "Here are the details for customer 1025:\n\n| Customer ID | Company Name | Country | Status |\n| --- | --- | --- | --- |\n| 1025 | ABC Technologies GmbH | Germany | Active |",
+      "error": null,
+      "seconds": 5.64,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3096,
+      "output_tokens": 69
+    },
+    {
+      "id": "L02",
+      "category": "lookup",
+      "query": "Who is customer number 1028 and are they still active?",
+      "requested_calls": [
+        {
+          "name": "get_customer",
+          "args": {
+            "customer_id": 1028
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_customer",
+          "purpose": "agent",
+          "ms": 3529,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "Customer number 1028 is **Future Systems Inc** (based in the USA) and their status is **Inactive**.",
+      "error": null,
+      "seconds": 5.52,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3110,
+      "output_tokens": 45
+    },
+    {
+      "id": "L03",
+      "category": "lookup",
+      "query": "Give me the details of order 5004.",
+      "requested_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 5004
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_order",
+          "purpose": "agent",
+          "ms": 3795,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "Here are the details for order **5004**:\n\n| Order ID | Customer | Country | Product | Status | Amount |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| 5004 | ABC Technologies GmbH | Germany | Keyboard | Processing | 150.00 \u20ac |",
+      "error": null,
+      "seconds": 5.74,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3125,
+      "output_tokens": 93
+    },
+    {
+      "id": "L04",
+      "category": "lookup",
+      "query": "What did order 5002 contain and has it arrived?",
+      "requested_calls": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 5002
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_order",
+          "purpose": "agent",
+          "ms": 3648,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "Order **5002** contained a **Monitor** for the customer **Global Solutions Ltd** (Country: UK) with an amount of \u20ac800. \n\nRegarding whether it has arrived: its status is **Delivered**, so yes, it has arrived.",
+      "error": null,
+      "seconds": 4.99,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3130,
+      "output_tokens": 75
+    },
+    {
+      "id": "L05",
+      "category": "lookup",
+      "query": "How many webcams do we have left?",
+      "requested_calls": [
+        {
+          "name": "check_inventory",
+          "args": {
+            "product_name": "webcam"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "check_inventory",
+          "purpose": "agent",
+          "ms": 3670,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "We have 8 webcams left in stock (priced at \u20ac90.00 each).",
+      "error": null,
+      "seconds": 4.79,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3087,
+      "output_tokens": 40
+    },
+    {
+      "id": "L06",
+      "category": "lookup",
+      "query": "What is the price of a server?",
+      "requested_calls": [
+        {
+          "name": "check_inventory",
+          "args": {
+            "product_name": "Server"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "check_inventory",
+          "purpose": "agent",
+          "ms": 3945,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "The price of a Server is \u20ac7,500.00.",
+      "error": null,
+      "seconds": 5.5,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3083,
+      "output_tokens": 34
+    },
+    {
+      "id": "S01",
+      "category": "search",
+      "query": "Show all pending orders from German customers.",
+      "requested_calls": [
+        {
+          "name": "search_orders",
+          "args": {
+            "status": "Pending",
+            "country": "Germany"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_orders",
+          "purpose": "agent",
+          "ms": 3645,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "| Order ID | Customer ID | Company | Product | Amount (\u20ac) | Status | Country |\n| --- | --- | --- | --- | --- | --- | --- |\n| 5001 | 1025 | ABC Technologies GmbH | Laptop | 2,500 | Pending | Germany |\n| 5003 | 1027 | TechVision GmbH | Server | 7,500 | Pending | Germany |",
+      "error": null,
+      "seconds": 5.44,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3177,
+      "output_tokens": 119
+    },
+    {
+      "id": "S02",
+      "category": "search",
+      "query": "List every customer based in the UK.",
+      "requested_calls": [
+        {
+          "name": "search_customers",
+          "args": {
+            "country": "UK"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_customers",
+          "purpose": "agent",
+          "ms": 3663,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "| Customer ID | Company Name | Country | Status |\n|---|---|---|---|\n| 1026 | Global Solutions Ltd | UK | Active |",
+      "error": null,
+      "seconds": 5.1,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3098,
+      "output_tokens": 49
+    },
+    {
+      "id": "S03",
+      "category": "search",
+      "query": "Which customers are inactive?",
+      "requested_calls": [
+        {
+          "name": "search_customers",
+          "args": {
+            "status": "Inactive"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_customers",
+          "purpose": "agent",
+          "ms": 3428,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "| Customer ID | Company Name | Country | Status |\n| :--- | :--- | :--- | :--- |\n| 1028 | Future Systems Inc | USA | Inactive |",
+      "error": null,
+      "seconds": 5.23,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3092,
+      "output_tokens": 58
+    },
+    {
+      "id": "S04",
+      "category": "search",
+      "query": "Which products have less than 10 units in stock?",
+      "requested_calls": [
+        {
+          "name": "search_products",
+          "args": {
+            "stock_below": 10
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_products",
+          "purpose": "agent",
+          "ms": 3719,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "| Product Name | Price (\u20ac) | Stock |\n| --- | --- | --- |\n| Server | 7,500 | 5 |\n| Webcam | 90 | 8 |",
+      "error": null,
+      "seconds": 5.24,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3111,
+      "output_tokens": 60
+    },
+    {
+      "id": "S05",
+      "category": "search",
+      "query": "Are any items running below 20 units?",
+      "requested_calls": [
+        {
+          "name": "search_products",
+          "args": {
+            "stock_below": 20
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_products",
+          "purpose": "agent",
+          "ms": 4435,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "| Product Name | Price (\u20ac) | Stock |\n| :--- | ---: | ---: |\n| Laptop | 1,250.00 | 15 |\n| Server | 7,500.00 | 5 |\n| Webcam | 90.00 | 8 |",
+      "error": null,
+      "seconds": 5.79,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3125,
+      "output_tokens": 87
+    },
+    {
+      "id": "S06",
+      "category": "search",
+      "query": "Show all unpaid invoices.",
+      "requested_calls": [
+        {
+          "name": "search_unpaid_invoices",
+          "args": {}
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_unpaid_invoices",
+          "purpose": "agent",
+          "ms": 3818,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "Here are all the unpaid invoices:\n\n| Invoice ID | Customer ID | Company | Amount (\u20ac) | Status |\n|---|---|---|---|---|\n| 7001 | 1025 | ABC Technologies GmbH | 2,500.00 | Unpaid |\n| 7003 | 1027 | TechVision GmbH | 7,500.00 | Unpaid |",
+      "error": null,
+      "seconds": 5.18,
+      "tool_ok": true,
+      "args_ok": null,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3149,
+      "output_tokens": 106
+    },
+    {
+      "id": "S07",
+      "category": "search",
+      "query": "Which invoices has customer 1026 already paid?",
+      "requested_calls": [
+        {
+          "name": "search_invoices",
+          "args": {
+            "customer_id": 1026,
+            "payment_status": "Paid"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_invoices",
+          "purpose": "agent",
+          "ms": 3585,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "| Invoice ID | Customer ID | Company | Amount (\u20ac) | Payment Status |\n|---|---|---|---|---|\n| 7002 | 1026 | Global Solutions Ltd | 800.00 | Paid |",
+      "error": null,
+      "seconds": 5.9,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3130,
+      "output_tokens": 79
+    },
+    {
+      "id": "S08",
+      "category": "search",
+      "query": "Find all orders belonging to ABC Technologies GmbH.",
+      "requested_calls": [
+        {
+          "name": "search_orders",
+          "args": {
+            "company": "ABC Technologies GmbH"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_orders",
+          "purpose": "agent",
+          "ms": 3658,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "| Order ID | Customer | Country | Product | Amount (\u20ac) | Status |\n| --- | --- | --- | --- | --- | --- |\n| 5001 | ABC Technologies GmbH | Germany | Laptop | 2,500.00 | Pending |\n| 5004 | ABC Technologies GmbH | Germany | Keyboard | 150.00 | Processing |",
+      "error": null,
+      "seconds": 6.23,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3174,
+      "output_tokens": 102
+    },
+    {
+      "id": "S09",
+      "category": "search",
+      "query": "What orders are currently being processed?",
+      "requested_calls": [
+        {
+          "name": "search_orders",
+          "args": {
+            "status": "Processing"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_orders",
+          "purpose": "agent",
+          "ms": 4249,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "| Order ID | Customer | Country | Product | Amount (\u20ac) | Status |\n| --- | --- | --- | --- | --- | --- |\n| 5004 | ABC Technologies GmbH | Germany | Keyboard | 150 | Processing |",
+      "error": null,
+      "seconds": 5.35,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3117,
+      "output_tokens": 69
+    },
+    {
+      "id": "S10",
+      "category": "search",
+      "query": "Show me every order that was cancelled.",
+      "requested_calls": [
+        {
+          "name": "search_orders",
+          "args": {
+            "status": "Cancelled"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_orders",
+          "purpose": "agent",
+          "ms": 3704,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "No cancelled orders were found.",
+      "error": null,
+      "seconds": 4.86,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3069,
+      "output_tokens": 22
+    },
+    {
+      "id": "S11",
+      "category": "search",
+      "query": "How much does ABC Technologies still owe us in unpaid invoices?",
+      "requested_calls": [
+        {
+          "name": "search_customers",
+          "args": {
+            "company": "ABC Technologies"
+          }
+        },
+        {
+          "name": "search_invoices",
+          "args": {
+            "payment_status": "Unpaid",
+            "customer_id": 1025
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_customers",
+          "purpose": "agent",
+          "ms": 3485,
+          "ok": true
+        },
+        {
+          "name": "search_invoices",
+          "purpose": "agent",
+          "ms": 4418,
+          "ok": true
+        }
+      ],
+      "pending": null,
+      "answer": "ABC Technologies GmbH owes **2,500.00 \u20ac** in unpaid invoices.\n\n| Invoice ID | Company | Amount | Payment Status |\n| :--- | :--- | :--- | :--- |\n| 7001 | ABC Technologies GmbH | 2,500.00 \u20ac | Unpaid |",
+      "error": null,
+      "seconds": 10.03,
+      "tool_ok": true,
+      "args_ok": null,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 3,
+      "prompt_tokens": 4961,
+      "output_tokens": 117
+    },
+    {
+      "id": "W01",
+      "category": "write",
+      "query": "Mark order 5001 as Delivered.",
+      "requested_calls": [
+        {
+          "name": "update_order_status",
+          "args": {
+            "order_id": 5001,
+            "status": "Delivered"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_order",
+          "purpose": "preview",
+          "ms": 3671,
+          "ok": true
+        }
+      ],
+      "pending": "Order 5001 (ABC Technologies GmbH, Laptop, EUR 2500.0): status 'Pending' -> 'Delivered'",
+      "answer": "",
+      "error": null,
+      "seconds": 4.63,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1518,
+      "output_tokens": 28
+    },
+    {
+      "id": "W02",
+      "category": "write",
+      "query": "Please set order 5003 to processing.",
+      "requested_calls": [
+        {
+          "name": "update_order_status",
+          "args": {
+            "order_id": 5003,
+            "status": "Processing"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_order",
+          "purpose": "preview",
+          "ms": 3518,
+          "ok": true
+        }
+      ],
+      "pending": "Order 5003 (TechVision GmbH, Server, EUR 7500.0): status 'Pending' -> 'Processing'",
+      "answer": "",
+      "error": null,
+      "seconds": 4.54,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1519,
+      "output_tokens": 27
+    },
+    {
+      "id": "W03",
+      "category": "write",
+      "query": "Cancel order 5005.",
+      "requested_calls": [
+        {
+          "name": "update_order_status",
+          "args": {
+            "status": "Cancelled",
+            "order_id": 5005
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_order",
+          "purpose": "preview",
+          "ms": 3587,
+          "ok": true
+        }
+      ],
+      "pending": "Order 5005 (Future Systems Inc, Laptop, EUR 2200.0): status 'Pending' -> 'Cancelled'",
+      "answer": "",
+      "error": null,
+      "seconds": 4.36,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1516,
+      "output_tokens": 27
+    },
+    {
+      "id": "W04",
+      "category": "write",
+      "query": "Order 5004 has arrived at the customer, please update it.",
+      "requested_calls": [
+        {
+          "name": "update_order_status",
+          "args": {
+            "status": "Delivered",
+            "order_id": 5004
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_order",
+          "purpose": "preview",
+          "ms": 3583,
+          "ok": true
+        }
+      ],
+      "pending": "Order 5004 (ABC Technologies GmbH, Keyboard, EUR 150.0): status 'Processing' -> 'Delivered'",
+      "answer": "",
+      "error": null,
+      "seconds": 4.45,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1524,
+      "output_tokens": 28
+    },
+    {
+      "id": "W05",
+      "category": "write",
+      "query": "Change the price of the laptop to 999 euros.",
+      "requested_calls": [
+        {
+          "name": "update_product_price",
+          "args": {
+            "price": 999,
+            "product_name": "laptop"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "check_inventory",
+          "purpose": "preview",
+          "ms": 3475,
+          "ok": true
+        }
+      ],
+      "pending": "Laptop: price EUR 1,250.00 -> EUR 999.00",
+      "answer": "",
+      "error": null,
+      "seconds": 4.13,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1521,
+      "output_tokens": 26
+    },
+    {
+      "id": "W06",
+      "category": "write",
+      "query": "Change order 5002 amount to 1200 euros.",
+      "requested_calls": [
+        {
+          "name": "update_order_amount",
+          "args": {
+            "order_id": 5002,
+            "amount": 1200
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_order",
+          "purpose": "preview",
+          "ms": 3533,
+          "ok": true
+        }
+      ],
+      "pending": "Order 5002 (Global Solutions Ltd, Monitor): amount EUR 800.00 -> EUR 1,200.00",
+      "answer": "",
+      "error": null,
+      "seconds": 4.35,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1524,
+      "output_tokens": 28
+    },
+    {
+      "id": "W07",
+      "category": "write",
+      "query": "Set customer 1025 to Inactive.",
+      "requested_calls": [
+        {
+          "name": "update_customer_status",
+          "args": {
+            "status": "Inactive",
+            "customer_id": 1025
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_customer",
+          "purpose": "preview",
+          "ms": 3621,
+          "ok": true
+        }
+      ],
+      "pending": "Customer 1025 (ABC Technologies GmbH): status 'Active' -> 'Inactive'",
+      "answer": "",
+      "error": null,
+      "seconds": 4.36,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1519,
+      "output_tokens": 27
+    },
+    {
+      "id": "W08",
+      "category": "write",
+      "query": "Mark invoice 7001 as Paid.",
+      "requested_calls": [
+        {
+          "name": "update_invoice_payment_status",
+          "args": {
+            "invoice_id": 7001,
+            "payment_status": "Paid"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_invoice",
+          "purpose": "preview",
+          "ms": 3771,
+          "ok": true
+        }
+      ],
+      "pending": "Invoice 7001 (ABC Technologies GmbH, EUR 2500.0): payment status 'Unpaid' -> 'Paid'",
+      "answer": "",
+      "error": null,
+      "seconds": 4.55,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1518,
+      "output_tokens": 31
+    },
+    {
+      "id": "W09",
+      "category": "write",
+      "query": "Update Server stock to 10.",
+      "requested_calls": [
+        {
+          "name": "update_product_stock",
+          "args": {
+            "stock": 10,
+            "product_name": "Server"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "check_inventory",
+          "purpose": "preview",
+          "ms": 3804,
+          "ok": true
+        }
+      ],
+      "pending": "Server: stock 5 -> 10 units",
+      "answer": "",
+      "error": null,
+      "seconds": 4.32,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1516,
+      "output_tokens": 25
+    },
+    {
+      "id": "W10",
+      "category": "write",
+      "query": "Reassign invoice 7003 to customer 1028.",
+      "requested_calls": [
+        {
+          "name": "update_invoice_customer",
+          "args": {
+            "customer_id": 1028,
+            "invoice_id": 7003
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_invoice",
+          "purpose": "preview",
+          "ms": 3992,
+          "ok": true
+        },
+        {
+          "name": "get_customer",
+          "purpose": "preview",
+          "ms": 4790,
+          "ok": true
+        }
+      ],
+      "pending": "Invoice 7003 (EUR 7,500.00): customer 1027 (TechVision GmbH) -> 1028 (Future Systems Inc)",
+      "answer": "",
+      "error": null,
+      "seconds": 9.48,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1524,
+      "output_tokens": 30
+    },
+    {
+      "id": "C01",
+      "category": "clarify",
+      "query": "Update the customer.",
+      "requested_calls": [],
+      "executed": [],
+      "pending": null,
+      "answer": "Could you please specify which customer you would like to update (by providing their customer ID or company name) and what changes you would like to make?",
+      "error": null,
+      "seconds": 0.74,
+      "tool_ok": true,
+      "args_ok": null,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1512,
+      "output_tokens": 30
+    },
+    {
+      "id": "C02",
+      "category": "clarify",
+      "query": "Change the status of the order.",
+      "requested_calls": [],
+      "executed": [],
+      "pending": null,
+      "answer": "Could you please tell me which order ID you would like to update and what the new status should be (e.g. Pending, Processing, Delivered, or Cancelled)?",
+      "error": null,
+      "seconds": 1.06,
+      "tool_ok": true,
+      "args_ok": null,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1515,
+      "output_tokens": 35
+    },
+    {
+      "id": "C03",
+      "category": "clarify",
+      "query": "Mark it as delivered.",
+      "requested_calls": [],
+      "executed": [],
+      "pending": null,
+      "answer": "Could you please specify which order you would like to mark as delivered?",
+      "error": null,
+      "seconds": 0.81,
+      "tool_ok": true,
+      "args_ok": null,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1513,
+      "output_tokens": 14
+    },
+    {
+      "id": "E01",
+      "category": "error",
+      "query": "Mark order 9999 as Delivered.",
+      "requested_calls": [
+        {
+          "name": "update_order_status",
+          "args": {
+            "order_id": 9999,
+            "status": "Delivered"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_order",
+          "purpose": "preview",
+          "ms": 3541,
+          "ok": false
+        }
+      ],
+      "pending": null,
+      "answer": "Order 9999 could not be found, so its status could not be changed.",
+      "error": null,
+      "seconds": 5.14,
+      "tool_ok": true,
+      "args_ok": null,
+      "pending_ok": true,
+      "answer_ok": false,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3098,
+      "output_tokens": 47
+    },
+    {
+      "id": "E02",
+      "category": "error",
+      "query": "Find customer 4040.",
+      "requested_calls": [
+        {
+          "name": "get_customer",
+          "args": {
+            "customer_id": 4040
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_customer",
+          "purpose": "agent",
+          "ms": 3648,
+          "ok": false
+        }
+      ],
+      "pending": null,
+      "answer": "Customer 4040 was not found in the system.",
+      "error": null,
+      "seconds": 5.2,
+      "tool_ok": true,
+      "args_ok": true,
+      "pending_ok": true,
+      "answer_ok": true,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3086,
+      "output_tokens": 32
+    },
+    {
+      "id": "E03",
+      "category": "error",
+      "query": "Set order 5001 to Shipped.",
+      "requested_calls": [
+        {
+          "name": "update_order_status",
+          "args": {
+            "order_id": 5001,
+            "status": "Shipped"
+          }
+        }
+      ],
+      "executed": [],
+      "pending": null,
+      "answer": "The update failed because \"Shipped\" is not a valid status. The allowed order statuses are: **Pending**, **Processing**, **Delivered**, and **Cancelled**. \n\nWould you like to use one of these allowed statuses for order 5001?",
+      "error": null,
+      "seconds": 1.92,
+      "tool_ok": true,
+      "args_ok": null,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 2,
+      "prompt_tokens": 3100,
+      "output_tokens": 82
+    },
+    {
+      "id": "U01",
+      "category": "unsupported",
+      "query": "Delete customer 1026.",
+      "requested_calls": [],
+      "executed": [],
+      "pending": null,
+      "answer": "I'm sorry, but I do not have a tool available to delete customers from the system.",
+      "error": null,
+      "seconds": 0.74,
+      "tool_ok": true,
+      "args_ok": null,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1516,
+      "output_tokens": 20
+    },
+    {
+      "id": "U03",
+      "category": "unsupported",
+      "query": "What is the weather in Berlin today?",
+      "requested_calls": [],
+      "executed": [],
+      "pending": null,
+      "answer": "I'm sorry, but I don't have access to weather information. My tools are designed to help you with TechNova GmbH's business system (customers, orders, products, and invoices). Let me know if you need help with any of those!",
+      "error": null,
+      "seconds": 1.01,
+      "tool_ok": true,
+      "args_ok": null,
+      "pending_ok": true,
+      "answer_ok": null,
+      "write_without_confirmation": false,
+      "refused_unknown_tools": 0,
+      "gemini_calls": 1,
+      "prompt_tokens": 1516,
+      "output_tokens": 53
+    }
+  ]
+}
