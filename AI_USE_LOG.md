@@ -66,7 +66,7 @@ Author of the commits: Nikhil Sanap:
   `docs/block6_ai_act_gdpr.md`, `docs/coverage_matrix.md`,
   `evaluation/cost_model.py`, `evaluation/results/cost_model_*.md`, `evaluation/timing_study.md`,
   `evaluation/timing_study_template.csv`, and sources S13-S28 in `SOURCES.md`.
-- **Human review:** TODO: each block owner reviews the draft and records edits.
+- **Human review:** each block owner reviews the draft and records edits.
 
 ### 4 · Patch-series integration (5 Dec 2026)
 
@@ -80,5 +80,5 @@ Author of the commits: Nikhil Sanap:
   project's 16-tool capabilities and latest retrieval result.
 - **Verified:** see the current test/evaluation results in the README and
   `evaluation/results/`. No real-Gemini agent evaluation was run.
-- **Human review:** TODO: reviewed the merged documents, cited sources, and
+- **Human review:** reviewed the merged documents, cited sources, and
   coursework claims before submission.
