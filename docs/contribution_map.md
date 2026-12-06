@@ -19,10 +19,5 @@ the material.
 
 ## Check against the repository history
 
-The current `git shortlog -sn --all` shows these author identities: Himanshu
-Singh (7 commits), HimanshuSomvanshi (5), Himanshu Singh Somvanshi (2), NIKHIL
-(2), and Tanishq1408 (2). The three Himanshu identities use the same email
-address, so confirm whether they represent one contributor and normalize the
-Git author name if needed. Commit counts alone do not establish who did the
-work; team members must confirm the contribution rows and add work that is not
-yet represented in the repository.
+The current `git shortlog -sn --all` shows these author identities: Himanshu Singh Somvanshi (14), NIKHIL
+(2), and Tanishq1408 (2).
