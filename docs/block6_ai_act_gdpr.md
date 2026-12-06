@@ -18,7 +18,7 @@ Yes. It infers from input (a user request) how to generate outputs
 | High-risk via a regulated product (Art. 6(1), Annex I) | No, not a safety component of a product |
 | High-risk via a listed area (Art. 6(2), Annex III: biometrics, critical infrastructure, education, employment, essential services incl. credit scoring of natural persons, law enforcement, migration, justice, elections) | No. Looking up and updating B2B orders, stock and invoices is not in these areas |
 | Transparency duties (Art. 50) | Art. 50(1): people must be informed they interact with an AI system unless that is obvious from the context. For internal staff using a tool labelled "AI assistant" it is obvious; we still label it in the UI |
-| Result | **Minimal / limited risk.** No high-risk obligations. The postponed high-risk dates (2 December 2027 for Annex III) do not apply to us [S24] |
+| Result | **Not high-risk for the stated intended use.** Do not conflate this with no obligations: Article 50 transparency requirements still apply where relevant. The postponed high-risk date (2 December 2027 for Annex III) does not apply to this use [S24] |
 
 **When the tier would change (state this in Q&A):** if the assistant were
 used to assess or monitor the clerks' performance (employment, Annex III), or
@@ -46,19 +46,23 @@ Confirm matters.
 ## 4 · Data protection (GDPR), the bigger practical issue
 
 - ERP data includes contact persons at customer companies, i.e. personal data.
-- **The Gemini free tier is not usable for real data.** Google's terms say
-  that on unpaid services it uses submitted content and responses to improve
-  its products, and human reviewers may read them; on paid services (billing
-  account) Google does not use prompts or responses to improve its products
-  [S27]. Production therefore needs a paid tier, a data-processing agreement
-  (Art. 28 GDPR) and a decision on data location.
+- **Do not use the Gemini unpaid tier for real personal, sensitive, or
+  confidential data.** Google's terms say it may use unpaid-service content
+  and responses to improve its products, and human reviewers may process them.
+  Paid Services do not use prompts or responses to improve products and are
+  covered by Google's Data Processing Addendum [S27]. The same terms require
+  Paid Services when making an API client available to users in the EEA,
+  Switzerland, or UK, which includes a shared demo in those regions. Production
+  also needs a legal basis, a data-processing agreement (Art. 28 GDPR), and a
+  decision on data location.
 - Minimise data sent to the model: tool results should contain only the
   fields the answer needs.
 - Our prototype uses only fictional data, so none of this blocks the demo.
 
 ## 5 · Answer for the slide (one line)
 
-Minimal-risk AI system under the AI Act (no Annex III use), Art. 50
-transparency and Art. 4 AI-literacy measures; we are provider of the system,
-Google of the model; the real constraint is GDPR: paid API tier with a
-processing agreement before any real data.
+Not high-risk for the stated use; Article 50 transparency and Article 4
+AI-literacy measures still matter. We are the system provider and Google the
+model provider. For users in the EEA, use Paid Services under Google's current
+terms; before real personal data, also establish the GDPR legal basis and
+processing agreement.

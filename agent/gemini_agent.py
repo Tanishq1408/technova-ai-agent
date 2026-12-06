@@ -399,6 +399,8 @@ class EnterpriseAgent:
                 parts, pending = [], None
                 for call in calls:
                     args = dict(call.args or {})
+                    if call.name in self.schemas:
+                        args = coerce_args(args, self.schemas[call.name])
                     if is_write_tool(call.name):
                         if pending is not None:
                             parts.append(self._response_part(call.name, {

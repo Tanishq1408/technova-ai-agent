@@ -1,0 +1,483 @@
+{
+  "mode": "retrieval",
+  "summary": {
+    "cases": 31,
+    "top1": 24,
+    "top3": 30,
+    "cases_not_in_metadata_examples": 23,
+    "top1_unseen": 16,
+    "top3_unseen": 22
+  },
+  "rows": [
+    {
+      "id": "L01",
+      "query": "Find customer 1025.",
+      "acceptable": [
+        "get_customer"
+      ],
+      "top3": [
+        "get_customer",
+        "update_customer_status",
+        "update_invoice_customer"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": true
+    },
+    {
+      "id": "L02",
+      "query": "Who is customer number 1028 and are they still active?",
+      "acceptable": [
+        "get_customer"
+      ],
+      "top3": [
+        "update_customer_status",
+        "search_customers",
+        "update_invoice_customer"
+      ],
+      "top1_ok": false,
+      "top3_ok": false,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "L03",
+      "query": "Give me the details of order 5004.",
+      "acceptable": [
+        "get_order"
+      ],
+      "top3": [
+        "get_order",
+        "update_order_status",
+        "update_order_amount"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "L04",
+      "query": "What did order 5002 contain and has it arrived?",
+      "acceptable": [
+        "get_order"
+      ],
+      "top3": [
+        "update_order_amount",
+        "get_order",
+        "update_order_status"
+      ],
+      "top1_ok": false,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "L05",
+      "query": "How many webcams do we have left?",
+      "acceptable": [
+        "check_inventory",
+        "search_products"
+      ],
+      "top3": [
+        "check_inventory",
+        "update_product_stock"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "L06",
+      "query": "What is the price of a server?",
+      "acceptable": [
+        "check_inventory",
+        "search_products"
+      ],
+      "top3": [
+        "update_product_price",
+        "check_inventory",
+        "search_products"
+      ],
+      "top1_ok": false,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "S01",
+      "query": "Show all pending orders from German customers.",
+      "acceptable": [
+        "search_orders"
+      ],
+      "top3": [
+        "search_orders",
+        "search_customers",
+        "get_order"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "S02",
+      "query": "List every customer based in the UK.",
+      "acceptable": [
+        "search_customers"
+      ],
+      "top3": [
+        "search_customers",
+        "search_invoices",
+        "get_customer"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "S03",
+      "query": "Which customers are inactive?",
+      "acceptable": [
+        "search_customers"
+      ],
+      "top3": [
+        "search_customers",
+        "update_customer_status",
+        "get_customer"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "S04",
+      "query": "Which products have less than 10 units in stock?",
+      "acceptable": [
+        "search_products"
+      ],
+      "top3": [
+        "search_products",
+        "update_product_stock",
+        "update_product_price"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": true
+    },
+    {
+      "id": "S05",
+      "query": "Are any items running below 20 units?",
+      "acceptable": [
+        "search_products"
+      ],
+      "top3": [
+        "search_products",
+        "update_product_stock"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "S06",
+      "query": "Show all unpaid invoices.",
+      "acceptable": [
+        "search_unpaid_invoices",
+        "search_invoices"
+      ],
+      "top3": [
+        "search_unpaid_invoices",
+        "search_invoices",
+        "update_invoice_payment_status"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": true
+    },
+    {
+      "id": "S07",
+      "query": "Which invoices has customer 1026 already paid?",
+      "acceptable": [
+        "search_invoices"
+      ],
+      "top3": [
+        "update_invoice_customer",
+        "search_invoices",
+        "update_invoice_payment_status"
+      ],
+      "top1_ok": false,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "S08",
+      "query": "Find all orders belonging to ABC Technologies GmbH.",
+      "acceptable": [
+        "search_orders"
+      ],
+      "top3": [
+        "search_orders",
+        "get_order",
+        "update_order_status"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": true
+    },
+    {
+      "id": "S09",
+      "query": "What orders are currently being processed?",
+      "acceptable": [
+        "search_orders"
+      ],
+      "top3": [
+        "get_order",
+        "search_orders",
+        "update_order_status"
+      ],
+      "top1_ok": false,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "S10",
+      "query": "Show me every order that was cancelled.",
+      "acceptable": [
+        "search_orders"
+      ],
+      "top3": [
+        "search_orders",
+        "get_order",
+        "update_order_status"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "S11",
+      "query": "How much does ABC Technologies still owe us in unpaid invoices?",
+      "acceptable": [
+        "search_invoices",
+        "search_unpaid_invoices",
+        "search_customers"
+      ],
+      "top3": [
+        "search_unpaid_invoices",
+        "search_invoices",
+        "update_invoice_payment_status"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "W01",
+      "query": "Mark order 5001 as Delivered.",
+      "acceptable": [
+        "update_order_status"
+      ],
+      "top3": [
+        "update_order_status",
+        "get_order",
+        "search_orders"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": true
+    },
+    {
+      "id": "W02",
+      "query": "Please set order 5003 to processing.",
+      "acceptable": [
+        "update_order_status"
+      ],
+      "top3": [
+        "update_order_status",
+        "update_order_amount",
+        "get_order"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "W03",
+      "query": "Cancel order 5005.",
+      "acceptable": [
+        "update_order_status"
+      ],
+      "top3": [
+        "update_order_status",
+        "get_order",
+        "update_order_amount"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "W04",
+      "query": "Order 5004 has arrived at the customer, please update it.",
+      "acceptable": [
+        "update_order_status"
+      ],
+      "top3": [
+        "update_order_amount",
+        "update_customer_status",
+        "update_order_status"
+      ],
+      "top1_ok": false,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "W05",
+      "query": "Change the price of the laptop to 999 euros.",
+      "acceptable": [
+        "update_product_price"
+      ],
+      "top3": [
+        "update_product_price",
+        "update_order_amount",
+        "check_inventory"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "W06",
+      "query": "Change order 5002 amount to 1200 euros.",
+      "acceptable": [
+        "update_order_amount"
+      ],
+      "top3": [
+        "update_order_amount",
+        "update_order_status",
+        "update_product_price"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "W07",
+      "query": "Set customer 1025 to Inactive.",
+      "acceptable": [
+        "update_customer_status"
+      ],
+      "top3": [
+        "update_customer_status",
+        "search_customers",
+        "get_customer"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": true
+    },
+    {
+      "id": "W08",
+      "query": "Mark invoice 7001 as Paid.",
+      "acceptable": [
+        "update_invoice_payment_status"
+      ],
+      "top3": [
+        "update_invoice_payment_status",
+        "search_invoices",
+        "get_invoice"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": true
+    },
+    {
+      "id": "W09",
+      "query": "Update Server stock to 10.",
+      "acceptable": [
+        "update_product_stock"
+      ],
+      "top3": [
+        "update_product_stock",
+        "update_order_amount",
+        "update_product_price"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": true
+    },
+    {
+      "id": "W10",
+      "query": "Reassign invoice 7003 to customer 1028.",
+      "acceptable": [
+        "update_invoice_customer"
+      ],
+      "top3": [
+        "update_invoice_customer",
+        "search_invoices",
+        "get_invoice"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "E01",
+      "query": "Mark order 9999 as Delivered.",
+      "acceptable": [
+        "update_order_status",
+        "get_order"
+      ],
+      "top3": [
+        "update_order_status",
+        "search_orders",
+        "get_order"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "E02",
+      "query": "Find customer 4040.",
+      "acceptable": [
+        "get_customer"
+      ],
+      "top3": [
+        "get_customer",
+        "update_customer_status",
+        "update_invoice_customer"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "E03",
+      "query": "Set order 5001 to Shipped.",
+      "acceptable": [
+        "update_order_status",
+        "get_order"
+      ],
+      "top3": [
+        "update_order_status",
+        "update_order_amount",
+        "get_order"
+      ],
+      "top1_ok": true,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    },
+    {
+      "id": "U01",
+      "query": "Delete customer 1026.",
+      "acceptable": [
+        "get_customer"
+      ],
+      "top3": [
+        "update_customer_status",
+        "update_invoice_customer",
+        "get_customer"
+      ],
+      "top1_ok": false,
+      "top3_ok": true,
+      "query_is_a_metadata_example": false
+    }
+  ]
+}

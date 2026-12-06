@@ -72,13 +72,21 @@ if __name__ == "__main__":
     # Manual test: python -m retrieval.metadata_search
     tests = [
         ("Find customer 1025", "get_customer"),
-        ("Show all pending orders from German customers", "search_orders"),
-        ("Which products have less than 10 units in stock?", "search_products"),
-        ("Show all unpaid invoices", "search_unpaid_invoices"),
-        ("Mark order 5001 as Delivered", "update_order_status"),
-        ("Find all orders belonging to ABC Technologies GmbH", "search_orders"),
-        ("How many laptops are in stock?", "check_inventory"),
+        ("List all German customers", "search_customers"),
+        ("Set customer 1025 to Inactive", "update_customer_status"),
         ("Show order 5003", "get_order"),
+        ("Show all pending orders from German customers", "search_orders"),
+        ("Mark order 5001 as Delivered", "update_order_status"),
+        ("Change order 5002 amount from 800 to 1200", "update_order_amount"),
+        ("Which products have less than 10 units in stock?", "search_products"),
+        ("Change price of Keyboard to 80", "update_product_price"),
+        ("Update Server stock to 10", "update_product_stock"),
+        ("Check inventory for Server", "check_inventory"),
+        ("Show invoice 7003", "get_invoice"),
+        ("Which invoices are paid?", "search_invoices"),
+        ("Show all unpaid invoices", "search_unpaid_invoices"),
+        ("Mark invoice 7001 as Paid", "update_invoice_payment_status"),
+        ("Reassign invoice 7001 to customer 1026", "update_invoice_customer"),
     ]
     top1 = top3 = 0
     for query, expected in tests:

@@ -45,8 +45,9 @@ flowchart LR
 - After a confirmed write, the affected record is read again to verify the change.
 - Invoices can be marked Paid when currently Unpaid; Paid invoices cannot be
   reverted to Unpaid.
-- Statuses and IDs are validated in the agent, the MCP server, the API and the
-  database constraints.
+- Statuses, IDs, prices, amounts, and stock inputs are validated by the agent,
+  MCP server, or API as appropriate; database constraints also enforce allowed
+  statuses, foreign keys, and non-negative stock.
 - Tool calls are logged in `logs/tool_calls.log` and `logs/agent.log`.
 
 ## Setup
@@ -68,10 +69,15 @@ GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=your_model_name_here
 ```
 
-Get a free key at aistudio.google.com. Use a Flash or Flash-Lite model that is
-available on the free tier. Do not enable billing. The model used during
-development was `gemini-3.5-flash-lite`; model names change, so check the
-models your key can access.
+Google AI Studio offers free-tier keys for individual testing, but Google may
+use unpaid-service prompts and responses to improve its products, and human
+reviewers may process them. Do not send sensitive, confidential, or personal
+data on the unpaid tier. Google's Gemini API terms also require Paid Services
+when making an API client available to users in the EEA, Switzerland, or UK.
+For a shared demo in those regions, use a project with an active billing
+account and check the current [Gemini API terms](https://aistudio.google.com/docs/terms).
+The model used during development was `gemini-3.5-flash-lite`; model names and
+availability change, so check the models your key can access.
 
 ## Run
 
@@ -91,7 +97,7 @@ streamlit run app.py
 Open http://localhost:8501. The API documentation is at http://127.0.0.1:8000/docs.
 
 `python -m data.seed_data` resets the data. Run it before starting the backend
-and after any demo that changed an order.
+and after any demo that changed business data.
 
 ## Example requests
 
@@ -132,7 +138,7 @@ routine, which resets the project database before and after the tests.
 
 ## Evaluation
 
-`evaluation/test_cases.json` contains 30 cases covering lookups, searches,
+`evaluation/test_cases.json` contains 35 cases covering lookups, searches,
 writes, clarification, errors, and unsupported requests.
 
 ```powershell
@@ -141,8 +147,8 @@ python -m evaluation.evaluate --delay 5
 ```
 
 The first command deterministically scores metadata retrieval without Gemini
-or a running backend. Latest run: 18/26 correct first tool and 25/26 with the
-correct tool in the top three; result: `evaluation/results/retrieval_2026-12-05_1334.md`.
+or a running backend. Latest run: 24/31 correct first tool and 30/31 with the
+correct tool in the top three; result: `evaluation/results/retrieval_2026-12-06_1451.md`.
 The second command runs the full agent evaluation and needs a Gemini key and a
 running backend. It has not been run with a real Gemini model, so no agent
 accuracy figures are claimed. Evaluation runs reseed the database.

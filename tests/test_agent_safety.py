@@ -6,6 +6,8 @@ the database unchanged, and a confirmed write must be verified by a re-read.
 Needs the backend running (uvicorn backend.api_server:app), like
 test_mcp_tools.py. The database is re-seeded before every test.
 """
+from copy import deepcopy
+
 import pytest
 
 import agent.gemini_agent as ga
@@ -139,3 +141,133 @@ def test_float_ids_from_the_model_are_coerced(monkeypatch):
     reply = agent.send("Find customer 1025.")
     call = reply.tool_calls[0]
     assert call["args"] == {"customer_id": 1025} and call["result"]["ok"] is True
+
+
+def test_all_write_tools_require_confirmation_and_are_verified(monkeypatch):
+    cases = [
+        ("update_order_status", {"order_id": 5001, "status": "Processing"},
+         "get_order", {"order_id": 5001}, "status", "Processing"),
+        ("update_order_amount", {"order_id": 5002, "amount": 1200},
+         "get_order", {"order_id": 5002}, "amount", 1200.0),
+        ("update_product_price", {"product_name": "Keyboard", "price": 80},
+         "check_inventory", {"product_name": "Keyboard"}, "price", 80.0),
+        ("update_product_stock", {"product_name": "Server", "stock": 10.0},
+         "check_inventory", {"product_name": "Server"}, "stock", 10),
+        ("update_customer_status", {"customer_id": 1025, "status": "Inactive"},
+         "get_customer", {"customer_id": 1025}, "status", "Inactive"),
+        ("update_invoice_payment_status",
+         {"invoice_id": 7001, "payment_status": "Paid"},
+         "get_invoice", {"invoice_id": 7001}, "payment_status", "Paid"),
+        ("update_invoice_customer", {"invoice_id": 7003, "customer_id": 1028},
+         "get_invoice", {"invoice_id": 7003}, "customer_id", 1028),
+    ]
+    script = []
+    for tool_name, args, _, _, _, _ in cases:
+        script.extend([
+            ("call", [(tool_name, args)]),
+            ("text", "The confirmed change was applied and verified."),
+        ])
+    agent, _ = make_agent(monkeypatch, script)
+
+    registered_writes = {
+        name for name in agent.declarations if ga.is_write_tool(name)
+    }
+    assert registered_writes == {case[0] for case in cases}
+    for tool_name in registered_writes:
+        with pytest.raises(PermissionError, match="requires confirmation"):
+            agent._run_tool(tool_name, {})
+
+    state = {
+        "orders": {
+            5001: {"order_id": 5001, "customer_id": 1025,
+                   "company": "ABC Technologies GmbH", "country": "Germany",
+                   "product": "Laptop", "amount": 2500.0, "status": "Pending"},
+            5002: {"order_id": 5002, "customer_id": 1026,
+                   "company": "Global Solutions Ltd", "country": "UK",
+                   "product": "Monitor", "amount": 800.0, "status": "Delivered"},
+        },
+        "products": {
+            "Keyboard": {"name": "Keyboard", "stock": 50, "price": 75.0},
+            "Server": {"name": "Server", "stock": 5, "price": 7500.0},
+        },
+        "customers": {
+            1025: {"customer_id": 1025, "company": "ABC Technologies GmbH",
+                   "country": "Germany", "status": "Active"},
+            1028: {"customer_id": 1028, "company": "Future Systems Inc",
+                   "country": "USA", "status": "Inactive"},
+        },
+        "invoices": {
+            7001: {"invoice_id": 7001, "customer_id": 1025,
+                   "amount": 2500.0, "payment_status": "Unpaid"},
+            7003: {"invoice_id": 7003, "customer_id": 1027,
+                   "amount": 7500.0, "payment_status": "Unpaid"},
+        },
+    }
+
+    def result(data):
+        return {"ok": True, "data": dict(data)}
+
+    def invoice_record(invoice_id):
+        invoice = state["invoices"][invoice_id]
+        customer = state["customers"].get(invoice["customer_id"])
+        return {**invoice, "company": customer["company"] if customer else ""}
+
+    def fake_call_tool(name, args):
+        if name == "get_order":
+            return result(state["orders"][args["order_id"]])
+        if name == "get_customer":
+            return result(state["customers"][args["customer_id"]])
+        if name == "get_invoice":
+            return result(invoice_record(args["invoice_id"]))
+        if name == "check_inventory":
+            product = next(
+                product for product in state["products"].values()
+                if product["name"].lower() == args["product_name"].lower()
+            )
+            return result(product)
+        if name == "update_order_status":
+            state["orders"][args["order_id"]]["status"] = args["status"]
+            return result(state["orders"][args["order_id"]])
+        if name == "update_order_amount":
+            state["orders"][args["order_id"]]["amount"] = args["amount"]
+            return result(state["orders"][args["order_id"]])
+        if name == "update_product_price":
+            state["products"][args["product_name"]]["price"] = args["price"]
+            return result(state["products"][args["product_name"]])
+        if name == "update_product_stock":
+            state["products"][args["product_name"]]["stock"] = args["stock"]
+            return result(state["products"][args["product_name"]])
+        if name == "update_customer_status":
+            state["customers"][args["customer_id"]]["status"] = args["status"]
+            return result(state["customers"][args["customer_id"]])
+        if name == "update_invoice_payment_status":
+            state["invoices"][args["invoice_id"]]["payment_status"] = args["payment_status"]
+            return result(invoice_record(args["invoice_id"]))
+        if name == "update_invoice_customer":
+            state["invoices"][args["invoice_id"]]["customer_id"] = args["customer_id"]
+            return result(invoice_record(args["invoice_id"]))
+        raise AssertionError(f"Unexpected MCP tool call: {name}")
+
+    monkeypatch.setattr(ga, "call_tool_sync", fake_call_tool)
+
+    for tool_name, args, verify_tool, verify_args, field, expected in cases:
+        before = deepcopy(state)
+        reply = agent.send(f"Test confirmed write {tool_name}.")
+
+        assert reply.pending is not None, tool_name
+        if tool_name == "update_product_stock":
+            assert reply.pending.args["stock"] == 10
+            assert type(reply.pending.args["stock"]) is int
+        assert not any(c["purpose"] == "confirmed_write" for c in reply.tool_calls)
+        assert state == before, f"{tool_name} changed state before confirmation"
+
+        done = agent.confirm_pending()
+        writes = [c for c in done.tool_calls if c["purpose"] == "confirmed_write"]
+        verifies = [c for c in done.tool_calls if c["purpose"] == "verify"]
+        assert [c["name"] for c in writes] == [tool_name]
+        assert any(c["name"] == verify_tool for c in verifies)
+        verified_record = next(
+            c["result"]["data"] for c in verifies if c["name"] == verify_tool
+        )
+        assert verified_record[field] == expected, tool_name
+        assert done.error is None, tool_name

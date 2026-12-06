@@ -7,8 +7,9 @@ run? Go or no-go, and on which assumptions does that rest? (Law:
 
 ## The problem is real
 
-- Order-status responses take about 14 % of customer-service time in APQC's
-  benchmark [S22].
+- The cost model uses a reported APQC/Esker figure of 14 % for order-status
+  inquiries [S22]. The exact measure and denominator need checking in the
+  report before presenting this as a verified benchmark.
 - Large vendors are building exactly this pattern: Microsoft exposes Dynamics
   365 ERP functions to agents through MCP [S20, S21]. That shows demand, and
   it also shows competition (see "Who should not buy this").
@@ -26,9 +27,9 @@ run? Go or no-go, and on which assumptions does that rest? (Law:
 
 | Item | Value | Basis |
 |---|---|---|
-| Hours on order-status requests per year | 2,240 h | 10 clerks × 1,600 h × 14 % [S22] |
+| Hours on order-status requests per year | 2,240 h | 10 clerks × 1,600 h × 14 % (provisional APQC/Esker figure; verify) [S22] |
 | Hours saved | 672 h | 30 % time saving (A, to be measured) |
-| Value of saved time | €30,240 / year | €45 per hour, Destatis 2025 [S23] |
+| Value of saved time | €30,240 / year | €45 per hour (reported Destatis 2025 figure; verify against the official release) [S23] |
 | Model cost | €0.0025 per request, about €222 / year | 88,000 requests, token use estimated (A), Gemini 3.5 Flash-Lite prices [S9] |
 | Maintenance | €7,000 / year | 10 days × €700 (A) |
 | Build | €35,000 one-off | 50 days × €700 (A): real ERP API, sign-in and permissions, audit log, tests, roll-out |

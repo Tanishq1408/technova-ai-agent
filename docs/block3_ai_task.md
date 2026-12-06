@@ -30,7 +30,7 @@ protected in code: the model's decision is previewed, validated and
 confirmed by a human.
 
 Evaluation cases for it: C01-C03 (clarify), E01-E03 (not found, invalid),
-U01-U03 (unsupported), W01-W04 (writes).
+U01 and U03 (unsupported), W01-W10 (writes).
 
 ## Formulations considered and rejected
 

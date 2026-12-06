@@ -14,6 +14,7 @@ def test_all_read_tools_execute():
         ("check_inventory", {"product_name": "Laptop"}),
         ("search_invoices", {}),
         ("search_unpaid_invoices", {}),
+        ("get_invoice", {"invoice_id": 7001}),
     ]
     for name, args in cases:
         result = call_tool_sync(name, args)

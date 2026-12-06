@@ -19,9 +19,9 @@ RESULTS_DIR = Path(__file__).resolve().parent / "results"
 ASSUMPTIONS = {
     "staff_fte":            (10,    "A: inside-sales team of a mid-sized B2B distributor"),
     "hours_per_fte_year":   (1600,  "A: productive hours per full-time employee"),
-    "share_order_status":   (0.14,  "S22: APQC benchmark, share of customer-service time spent on order-status requests"),
+    "share_order_status":   (0.14,  "S22: reported APQC figure; verify the exact 14% measure in the report before presenting"),
     "time_saving":          (0.30,  "A: share of that time the assistant saves; replace with the timing study result"),
-    "labour_cost_eur_h":    (45.00, "S23: Destatis, labour cost per hour worked, Germany 2025"),
+    "labour_cost_eur_h":    (45.00, "S23: reported Destatis 2025 figure; verify the exact value in the official release before presenting"),
     "requests_per_fte_day": (40,    "A: assistant requests per clerk per day"),
     "workdays_year":        (220,   "A"),
     "input_tokens_req":     (6000,  "A: until the agent evaluation reports real token counts"),

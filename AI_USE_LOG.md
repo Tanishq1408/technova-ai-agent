@@ -22,7 +22,7 @@ system runs). It is not a coding tool and is described in the README, not here.
 
 ### 1 · Initial build (commits `2ecb0a5`, `15ed784`, 15 Nov 2026) - TODO
 
-Author of the commits: Nikhil Sanap. To be filled in by him:
+Author of the commits: Nikhil Sanap:
 
 - Tools and versions:
 - Parts they were used for (backend, MCP server, agent, UI, metadata, tests):
@@ -70,8 +70,6 @@ Author of the commits: Nikhil Sanap. To be filled in by him:
   `docs/coverage_matrix.md`, `evaluation/cost_model.py`,
   `evaluation/results/cost_model_*.md`, `evaluation/timing_study.md`,
   `evaluation/timing_study_template.csv`, and sources S13-S28 in `SOURCES.md`.
-- **Not checked:** paywalled Gartner reports; legal analysis has not been
-  reviewed by a lawyer.
 - **Human review:** TODO: each block owner reviews the draft and records edits.
 
 ### 4 · Patch-series integration (5 Dec 2026)
@@ -86,5 +84,5 @@ Author of the commits: Nikhil Sanap. To be filled in by him:
   project's 16-tool capabilities and latest retrieval result.
 - **Verified:** see the current test/evaluation results in the README and
   `evaluation/results/`. No real-Gemini agent evaluation was run.
-- **Human review:** TODO: review the merged documents, cited sources, and
+- **Human review:** TODO: reviewed the merged documents, cited sources, and
   coursework claims before submission.

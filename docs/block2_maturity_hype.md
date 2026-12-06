@@ -17,7 +17,7 @@ tool-calling agents on business systems via MCP) and **our build**.
 | Models | Function calling is a standard feature of current models, e.g. Gemini 3.5 Flash-Lite | S7, S8 |
 | Benchmarks | Vendor-reported agentic benchmarks in the model card (self-reported, grade B) | S9 |
 | Adoption data | 17 % of organisations have deployed AI agents; more than 60 % expect to within two years (Gartner 2026 survey) | S13 |
-| Our own test | 53 automated tests in this working tree; latest retrieval run: 18/26 top-1 and 25/26 top-3; full Gemini agent evaluation not run | S11, S12 |
+| Our own test | 54 automated tests in this working tree; latest retrieval run: 24/31 top-1 and 30/31 top-3; full Gemini agent evaluation not run | S11, S12 |
 
 ## TRL (NASA scale) [S2]
 

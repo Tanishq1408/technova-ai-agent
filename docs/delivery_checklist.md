@@ -46,7 +46,7 @@ Rehearse with a timer at least twice. Every member speaks.
 |---|---|
 | Is this a real application? | TechNova and its data are fictional. Name the user and task explicitly (for example a sales-operations clerk who answers order and invoice questions), plus a measurable outcome. The brief says a demo that answers questions about itself is not an application. |
 | How accurate is the agent? | Only what the latest `evaluation/results/agent_*` file says. If it was not run, say so. |
-| How good is the tool retrieval? | Latest local result: 18/26 top-1, 25/26 top-3 on the scored cases in our 30-case set; 5 of the 26 are metadata examples. Small set written by us. |
+| How good is the tool retrieval? | Latest local result: 24/31 top-1, 30/31 top-3 on the scored cases in our 35-case set; 8 of the 31 are metadata examples. Small set written by us. |
 | Can the model change data without asking? | No. Writes are intercepted in code, previewed, executed only after Confirm, then re-read. Covered by `tests/test_agent_safety.py`. |
 | What does the model do that is hard? | Turning free text into the right tool and arguments, and recognising when information is missing and it must ask back. |
 | Fine-tuning or RAG? | Neither. A pretrained model with function calling. The metadata keyword search only narrows which tools are offered. |
